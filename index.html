@@ -503,6 +503,8 @@ let toastT=null;
 function toast(msg){const r=document.getElementById("toastRoot");r.innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';clearTimeout(toastT);toastT=setTimeout(()=>{r.innerHTML="";},2400);}
 
 start();
+// Offline-Speicher aktivieren (siehe sw.js)
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js");}catch(e){}
 })();
 </script>
 </body>
