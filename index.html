@@ -84,6 +84,10 @@ nav button.on{color:var(--gold)}
 .fixrow{display:grid;grid-template-columns:1fr 110px 44px;gap:8px;margin-bottom:8px}
 .fixrow input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;width:100%}
 .fixrow button{height:44px;border-radius:12px;border:none;background:var(--card2);color:var(--red)}
+.ziel-ok{background:rgba(74,222,128,.09);box-shadow:0 0 0 1.5px var(--green),0 0 22px rgba(74,222,128,.35);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 1.5px var(--green),0 0 14px rgba(74,222,128,.25)}50%{box-shadow:0 0 0 1.5px var(--green),0 0 30px rgba(74,222,128,.5)}}
+@media (prefers-reduced-motion:reduce){.ziel-ok{animation:none}}
+.check{width:24px;height:24px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 </style>
 </head>
 <body>
@@ -116,6 +120,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function clone(o){return JSON.parse(JSON.stringify(o));}
 
 const ICON={
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F0F10" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   wallet:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
@@ -128,7 +133,7 @@ const ICON={
 };
 
 /* ---------- Daten ---------- */
-const LEER={v:1,settings:{lohn:4932,usdChf:0.81,tradingLimit:200,sparzielName:"Notgroschen",sparziel:10000,haarPreis:0},
+const LEER={v:1,settings:{lohn:4932,usdChf:0.81,tradingLimit:200,sparzielName:"Notgroschen",sparziel:5000,haarPreis:0},
   fixkosten:[],einnahmen:[],vermoegen:[],trading:[],rechnungen:[]};
 let S=null;           // aktueller Datenstand
 let tab="uebersicht";
@@ -139,6 +144,7 @@ function normalize(d){
   const o=Object.assign(clone(LEER),d||{});
   o.settings=Object.assign(clone(LEER.settings),(d&&d.settings)||{});
   ["fixkosten","einnahmen","vermoegen","trading","rechnungen"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[];});
+  if(!o.kurse||typeof o.kurse!=="object"||Array.isArray(o.kurse))o.kurse={};
   return o;
 }
 
@@ -152,7 +158,7 @@ function istLeer(){return !S.einnahmen.length&&!S.vermoegen.length&&!S.trading.l
 
 function start(){
   let d=null; try{d=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
-  S=normalize(d);
+  S=normalize(d); migrate();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
 }
@@ -182,7 +188,7 @@ function importBackup(){
       let d; try{d=JSON.parse(String(r.result));}catch(e){toast("Datei ist kein gültiges Backup");return;}
       if(!d||typeof d!=="object"||!Array.isArray(d.einnahmen)){toast("Datei ist kein gültiges Backup");return;}
       if(!istLeer()&&!confirmBox())return;
-      S=normalize(d); save(); closeSheet(); render(); toast("Daten importiert");
+      S=normalize(d); save(); migrate(); closeSheet(); render(); toast("Daten importiert");
     };
     r.readAsText(f);
   };
@@ -194,7 +200,7 @@ function confirmBox(){return window.confirm("Aktuelle Daten durch das Backup ers
 function usd2chf(v){return num(v)*num(S.settings.usdChf||0.81);}
 function inChf(betrag,waehrung){return waehrung==="USD"?usd2chf(betrag):num(betrag);}
 function fixSumme(){return S.fixkosten.reduce((a,f)=>a+num(f.betrag),0);}
-function vermoegenNachKat(){const r={fluessig:0,krypto:0,gold:0,boerse:0};S.vermoegen.forEach(v=>{r[v.kategorie in r?v.kategorie:"boerse"]+=num(v.betrag);});return r;}
+function vermoegenNachKat(){const r={fluessig:0,krypto:0,gold:0,boerse:0};S.vermoegen.forEach(v=>{r[v.kategorie in r?v.kategorie:"boerse"]+=wert(v);});return r;}
 function monatEinnahmen(m){
   const r={job:0,business:0,gesamt:0,total:0};
   S.einnahmen.forEach(e=>{if(ym(e.datum)!==m)return;const b=num(e.betrag);
@@ -207,6 +213,46 @@ function tradingSummen(){
   return {usd,chf:chfv,totalChf:usd2chf(usd)+chfv,gew,verl};
 }
 function tradingVerlustMonat(m){return S.trading.reduce((a,t)=>{if(ym(t.datum)!==m)return a;const c=inChf(t.betrag,t.waehrung);return c<0?a-c:a;},0);}
+
+/* ---------- Live-Kurse (CoinGecko, ohne Konto) ---------- */
+const COINS={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",BNB:"binancecoin",XAUT:"tether-gold",PAXG:"pax-gold",
+  USDT:"tether",USDC:"usd-coin",ADA:"cardano",DOGE:"dogecoin",DOT:"polkadot",AVAX:"avalanche-2",LINK:"chainlink",
+  TRX:"tron",LTC:"litecoin",SUI:"sui",TON:"the-open-network",MATIC:"matic-network",POL:"polygon-ecosystem-token",
+  SHIB:"shiba-inu",PEPE:"pepe",XLM:"stellar",ATOM:"cosmos",NEAR:"near",APT:"aptos",ARB:"arbitrum",OP:"optimism",
+  HBAR:"hedera-hashgraph",ICP:"internet-computer",KAS:"kaspa",INJ:"injective-protocol",RNDR:"render-token",RENDER:"render-token",
+  FET:"fetch-ai",UNI:"uniswap",AAVE:"aave",ONDO:"ondo-finance",HYPE:"hyperliquid",TAO:"bittensor",WLD:"worldcoin-wld"};
+function coinId(sym){const s=String(sym||"").trim();if(!s)return "";return COINS[s.toUpperCase()]||s.toLowerCase();}
+function istLive(v){return !!(v&&v.coin&&num(v.menge)>0);}
+function kursVon(v){const k=S.kurse&&S.kurse[coinId(v.coin)];return k&&num(k.chf)>0?k:null;}
+function wert(v){if(istLive(v)){const k=kursVon(v);if(k)return num(v.menge)*num(k.chf);}return num(v.betrag);}
+let kursLaedt=false,kursFehler=false,letzterAbruf=0;
+async function fetchKurse(force){
+  const ids=Array.from(new Set(S.vermoegen.filter(istLive).map(v=>coinId(v.coin))));
+  if(!ids.length||kursLaedt)return;
+  if(!force&&Date.now()-letzterAbruf<60000)return;
+  if(!navigator.onLine){kursFehler=true;render();return;}
+  kursLaedt=true;letzterAbruf=Date.now();if(tab==="vermoegen")render();
+  try{
+    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),10000);
+    const res=await fetch("https://api.coingecko.com/api/v3/simple/price?vs_currencies=chf&ids="+encodeURIComponent(ids.join(",")),{signal:ctrl.signal,cache:"no-store"});
+    clearTimeout(t);
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const d=await res.json(); const jetzt=Date.now();
+    if(!S.kurse||typeof S.kurse!=="object")S.kurse={};
+    ids.forEach(id=>{const p=d&&d[id]&&Number(d[id].chf);if(p>0)S.kurse[id]={chf:p,zeit:jetzt};});
+    // letzten Live-Wert merken, damit offline etwas Sinnvolles steht
+    S.vermoegen.forEach(v=>{if(istLive(v)&&kursVon(v))v.betrag=Math.round(wert(v)*100)/100;});
+    kursFehler=false; save();
+  }catch(e){kursFehler=true;}
+  kursLaedt=false; render();
+}
+function zeitText(ms){if(!ms)return "";const d=new Date(ms);const heute=today()===d.toISOString().slice(0,10);
+  const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  return heute?hm+" Uhr":d.getDate()+". "+MONATE[d.getMonth()]+" "+hm;}
+function letzteKursZeit(){let m=0;S.vermoegen.filter(istLive).forEach(v=>{const k=kursVon(v);if(k&&k.zeit>m)m=k.zeit;});return m;}
+setInterval(()=>{if(document.visibilityState==="visible"&&S&&(tab==="vermoegen"||tab==="uebersicht"))fetchKurse(false);},120000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S)fetchKurse(false);});
+window.addEventListener("online",()=>{if(S)fetchKurse(true);});
 
 /* ---------- Render ---------- */
 function render(){
@@ -232,7 +278,7 @@ function viewUebersicht(){
   const ein=monatEinnahmen(m);
   const lohnIst=ein.job>0; const lohn=lohnIst?ein.job:num(S.settings.lohn);
   const fix=fixSumme(); const uebrig=lohn-fix+ein.business;
-  const ziel=num(S.settings.sparziel); const pz=ziel>0?Math.min(100,kat.fluessig/ziel*100):0;
+  const ziel=num(S.settings.sparziel); const stand=sparStand(); const pz=ziel>0?Math.min(100,stand/ziel*100):0; const ok=ziel>0&&stand>=ziel; const sk=sparKonto();
   const tr=tradingSummen();
   let h=head(MONATE_LANG[d.getMonth()]+" "+d.getFullYear(),"Übersicht",
     '<button class="iconbtn" data-act="settings" aria-label="Einstellungen">'+ICON.gear+'</button><button class="iconbtn primary" data-act="add" aria-label="Neuer Eintrag">'+ICON.plus+'</button>');
@@ -249,13 +295,13 @@ function viewUebersicht(){
   Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+' '+nf.format(kat[k])+'</span>';});
   h+='</div></div>';
   // Budget
-  h+='<div class="card"><div class="row"><div class="b" style="font-size:15px">Budget '+MONATE_LANG[d.getMonth()]+'</div><div class="sub">'+(lohnIst?"Lohn erhalten":"Lohn erwartet")+'</div></div><div class="kv">'+
+  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">Budget '+MONATE_LANG[d.getMonth()]+'</div><div class="sub">'+(lohnIst?"Lohn erhalten":"Lohn erwartet")+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
     '<div class="row"><span>Lohn (Job)</span><span class="b pos">'+sgn(lohn)+'</span></div>'+
     '<div class="row"><span>Fixkosten ('+S.fixkosten.length+')</span><span class="b">'+sgn(-fix)+'</span></div>'+
     '<div class="row"><span>Business (Haare, Trading …)</span><span class="b '+(ein.business<0?"neg":"pos")+'">'+sgn(ein.business)+'</span></div></div>'+
     '<div class="hr"></div><div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Übrig</span><span class="gold" style="font-size:22px;font-weight:700">'+chf(uebrig)+'</span></div></div>';
   // Sparziel + Trading
-  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini" data-act="settings"><div class="sub">Sparziel '+esc(S.settings.sparzielName)+'</div><div class="v">'+Math.round(pz)+'%</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%"></div></div><div class="sub" style="margin-top:6px">'+nf.format(kat.fluessig)+' von '+nf.format(ziel)+'</div></button>'+
+  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+(sk?' · '+esc(sk.name):'')+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+nf.format(stand)+' von '+nf.format(ziel)+'</div></button>'+
      '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading netto</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgn(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">CHF, alles umgerechnet</div></button></div>';
   // Rechnungen
   const offen=S.rechnungen.filter(r=>!r.bezahlt).sort((a,b)=>String(a.faellig).localeCompare(String(b.faellig)));
@@ -271,7 +317,7 @@ function viewUebersicht(){
   h+='<h2 class="row"><span>Fixkosten pro Monat</span><span class="sub">'+chf(fix)+'</span></h2><div class="list">';
   if(!S.fixkosten.length)h+='<div class="empty">Noch keine Fixkosten.</div>';
   S.fixkosten.forEach(f=>{h+='<div class="item" style="cursor:default"><div class="t">'+esc(f.name)+'</div><div class="a">'+nf2.format(num(f.betrag))+'</div></div>';});
-  h+='</div><button class="link" data-act="settings">Fixkosten & Lohn bearbeiten</button>';
+  h+='</div><button class="link" data-act="budget">Fixkosten & Lohn bearbeiten</button>';
   return h;
 }
 
@@ -321,17 +367,33 @@ function openMonat(key){
 
 function viewVermoegen(){
   const kat=vermoegenNachKat(); const total=Object.values(kat).reduce((a,b)=>a+b,0);
+  const hatLive=S.vermoegen.some(istLive); const lz=letzteKursZeit();
   let h=head("Stand aller Konten","Vermögen",'<button class="iconbtn primary" data-act="addVerm" aria-label="Konto hinzufügen">'+ICON.plus+'</button>');
-  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="sub" style="margin-top:4px">Flüssig '+chf(kat.fluessig)+' · Investiert '+chf(total-kat.fluessig)+'</div></div>';
+  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="sub" style="margin-top:4px">Flüssig '+chf(kat.fluessig)+' · Investiert '+chf(total-kat.fluessig)+'</div>';
+  if(hatLive){
+    h+='<div class="hr"></div><div class="row"><div class="sub">'+(kursLaedt?"Kurse werden geladen …":kursFehler?'<span class="neg">Offline</span> · letzter Stand '+zeitText(lz):"Live-Kurse · "+zeitText(lz))+'</div><button class="link" style="padding:0 0 0 10px" data-act="kurse">Aktualisieren</button></div>';
+  }
+  h+='</div>';
   Object.keys(KATS).forEach(k=>{
     const items=S.vermoegen.filter(v=>(v.kategorie in KATS?v.kategorie:"boerse")===k);
     if(!items.length)return;
     h+='<h2 class="row"><span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+'</span><span class="sub">'+chf(kat[k])+'</span></h2><div class="list">';
-    items.forEach(v=>{h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div><div class="t">'+esc(v.name)+'</div><div class="s">'+(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"")+'</div></div><div class="a">'+nf.format(num(v.betrag))+'</div></button>';});
+    items.forEach(v=>{
+      let sub="", extra="";
+      if(istLive(v)){
+        const kv=kursVon(v);
+        sub=nf2.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?" · 1 = "+nf.format(kv.chf):" · Kurs nicht gefunden");
+        const ein=num(v.einstand);
+        if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s '+(p<0?"neg":"pos")+'" style="text-align:right">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*10)/10))+" %</div>";}
+      }else{
+        sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
+      }
+      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+nf.format(wert(v))+'</div>'+extra+'</div></button>';
+    });
     h+='</div>';
   });
   if(!S.vermoegen.length)h+='<div class="empty">Noch keine Konten. Tippe auf +.</div>';
-  h+='<div class="status">Tippe auf ein Konto, um den Stand zu aktualisieren.</div>';
+  h+='<div class="status">Tippe auf ein Konto zum Bearbeiten. Bei Krypto: Coin + Menge eintragen, dann rechnet die App live.</div>';
   return h;
 }
 
@@ -410,16 +472,25 @@ function formEinnahme(e,preset,monatKey){
     onDelete:neu?null:()=>{S.einnahmen=S.einnahmen.filter(y=>y.id!==v.id);S.trading=S.trading.filter(t=>t.einnahmeId!==v.id);}});
 }
 function formVermoegen(x){
-  const neu=!x; const v=x?clone(x):{id:uid(),name:"",kategorie:"fluessig",betrag:"",notiz:""};
+  const neu=!x; const v=x?clone(x):{id:uid(),name:"",kategorie:"krypto",betrag:"",notiz:"",coin:"",menge:"",einstand:""};
   openSheet({title:neu?"Konto hinzufügen":v.name,values:v,fields:[
-    {key:"name",label:"Name",type:"text",placeholder:"z.B. UBS Konto"},
+    {key:"name",label:"Name",type:"text",placeholder:"z.B. Ledger Bitcoin"},
     {key:"kategorie",label:"Kategorie",type:"seg",options:Object.entries(KATS)},
-    {key:"betrag",label:"Wert in CHF",type:"number"},
-    {key:"notiz",label:"Notiz (z.B. Menge, Einstand)",type:"text"}],
-    onSave:y=>{if(!y.name){toast("Bitte Namen eingeben");return false;}y.aktualisiert=today();
-      const i=S.vermoegen.findIndex(z=>z.id===y.id);if(i>=0)S.vermoegen[i]=y;else S.vermoegen.push(y);},
+    {key:"coin",label:"Coin für Live-Kurs (z.B. BTC, ETH, SOL, XAUT) – leer bei Bank/Bargeld",type:"text",placeholder:"BTC"},
+    {key:"menge",label:"Menge (z.B. 0.2)",type:"number",placeholder:"0.2"},
+    {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"},
+    {key:"betrag",label:"Wert in CHF (nur ohne Coin nötig)",type:"number"},
+    {key:"notiz",label:"Notiz",type:"text"}],
+    onSave:y=>{if(!y.name){toast("Bitte Namen eingeben");return false;}
+      y.coin=String(y.coin||"").trim().toUpperCase();
+      if(y.coin&&!(num(y.menge)>0)){toast("Bitte Menge eingeben");return false;}
+      if(!y.coin){y.menge="";}
+      y.aktualisiert=today();
+      const i=S.vermoegen.findIndex(z=>z.id===y.id);if(i>=0)S.vermoegen[i]=y;else S.vermoegen.push(y);
+      if(y.coin)setTimeout(()=>fetchKurse(true),50);},
     onDelete:neu?null:()=>{S.vermoegen=S.vermoegen.filter(z=>z.id!==v.id);}});
 }
+
 function formTrade(x){
   const neu=!x; const v=x?clone(x):{id:uid(),datum:today(),konto:"",betrag:"",waehrung:"USD",notiz:""};
   const konten=Array.from(new Set(S.trading.map(t=>t.konto).filter(Boolean)));
@@ -445,21 +516,56 @@ function formRechnung(x){
       const i=S.rechnungen.findIndex(z=>z.id===y.id);if(i>=0)S.rechnungen[i]=y;else S.rechnungen.push(y);},
     onDelete:neu?null:()=>{S.rechnungen=S.rechnungen.filter(z=>z.id!==v.id);}});
 }
+function parseNum(x){return num(String(x==null?"":x).replace(/['’\s]/g,"").replace(",","."));}
+function fixListHtml(){
+  let h='<div id="fixList">';
+  sheetState.values._fix.forEach((f,i)=>{h+='<div class="fixrow"><input aria-label="Posten" placeholder="z.B. Miete" data-fix="'+i+'" data-p="name" value="'+esc(f.name)+'"><input aria-label="Betrag" placeholder="CHF" inputmode="decimal" data-fix="'+i+'" data-p="betrag" value="'+esc(f.betrag)+'"><button type="button" aria-label="Entfernen" data-act="fixDel" data-k="'+i+'">✕</button></div>';});
+  return h+'</div><button type="button" class="link" data-act="fixAdd">+ Fixkosten-Posten</button>';
+}
+function budgetLiveHtml(){
+  const v=sheetState.values; const lohn=parseNum(v.lohn); const fix=v._fix.reduce((a,f)=>a+parseNum(f.betrag),0); const u=lohn-fix;
+  return '<div class="card" id="budgetLive" style="background:var(--card2);margin:4px 0 14px"><div class="kv" style="margin-top:0">'+
+    '<div class="row"><span>Lohn</span><span class="b pos">'+sgn(lohn)+'</span></div>'+
+    '<div class="row"><span>Fixkosten</span><span class="b">'+sgn(-fix)+'</span></div></div><div class="hr"></div>'+
+    '<div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Bleibt übrig</span><span class="'+(u<0?"neg":"gold")+'" style="font-size:24px;font-weight:700">'+chf(u)+'</span></div>'+
+    '<div class="sub" style="margin-top:6px">Ohne Business-Einnahmen. '+(lohn>0?"Fixkosten = "+Math.round(fix/lohn*100)+"% vom Lohn.":"")+'</div></div>';
+}
+function formBudget(){
+  const v={lohn:S.settings.lohn,_fix:clone(S.fixkosten)};
+  openSheet({title:"Lohn & Fixkosten",values:v,fields:[{key:"lohn",label:"Netto-Lohn Job (CHF / Monat)",type:"number"}],
+    extra:()=>'<div class="field"><label>Fixkosten pro Monat</label></div>'+fixListHtml()+'<div style="height:10px"></div>'+budgetLiveHtml(),
+    live:()=>{syncFix();syncForm();const el=document.getElementById("budgetLive");if(el)el.outerHTML=budgetLiveHtml();},
+    onSave:y=>{S.settings.lohn=parseNum(y.lohn);
+      S.fixkosten=y._fix.filter(f=>String(f.name).trim()||parseNum(f.betrag)).map(f=>({id:f.id||uid(),name:String(f.name).trim()||"Posten",betrag:parseNum(f.betrag)}));}});
+}
+function sparKonto(){const id=S.settings.sparzielKonto;return id?S.vermoegen.find(v=>v.id===id)||null:null;}
+function sparStand(){const k=sparKonto();if(k)return wert(k);return vermoegenNachKat().fluessig;}
+function formSparziel(){
+  const v={sparzielName:S.settings.sparzielName,sparziel:S.settings.sparziel,sparzielKonto:S.settings.sparzielKonto||""};
+  const opts=[["","Alle flüssigen"]].concat(S.vermoegen.filter(x=>x.kategorie==="fluessig").map(x=>[x.id,x.name]));
+  openSheet({title:"Sparziel",values:v,fields:[
+    {key:"sparzielName",label:"Name",type:"text",placeholder:"Notgroschen"},
+    {key:"sparziel",label:"Ziel in CHF",type:"number"},
+    {key:"sparzielKonto",label:"Was zählt dazu?",type:"seg",options:opts}],
+    onSave:y=>{S.settings.sparzielName=y.sparzielName||"Sparziel";S.settings.sparziel=parseNum(y.sparziel);S.settings.sparzielKonto=y.sparzielKonto||"";}});
+}
+function migrate(){
+  if(S.settings.mig2||istLeer())return;
+  if(num(S.settings.sparziel)===10000)S.settings.sparziel=5000;
+  const bar=S.vermoegen.find(v=>/bargeld|bar\b/i.test(v.name));
+  if(bar&&!S.settings.sparzielKonto)S.settings.sparzielKonto=bar.id;
+  S.settings.mig2=true; save();
+}
+
 function formSettings(){
-  const v=Object.assign({},S.settings); v._fix=clone(S.fixkosten);
+  const v={tradingLimit:S.settings.tradingLimit,usdChf:S.settings.usdChf};
   openSheet({title:"Einstellungen",values:v,fields:[
-    {key:"lohn",label:"Netto-Lohn Job (CHF / Monat)",type:"number"},
-    {key:"sparzielName",label:"Sparziel – Name",type:"text"},
-    {key:"sparziel",label:"Sparziel – Betrag (flüssige Mittel)",type:"number"},
     {key:"tradingLimit",label:"Trading-Verlustlimit pro Monat (CHF, 0 = aus)",type:"number"},
     {key:"usdChf",label:"Kurs USD → CHF",type:"number"}],
-    extra:()=>{let h='<div class="field"><label>Fixkosten pro Monat</label></div><div id="fixList">';
-      sheetState.values._fix.forEach((f,i)=>{h+='<div class="fixrow"><input aria-label="Name" data-fix="'+i+'" data-p="name" value="'+esc(f.name)+'"><input aria-label="Betrag" inputmode="decimal" data-fix="'+i+'" data-p="betrag" value="'+esc(f.betrag)+'"><button type="button" aria-label="Entfernen" data-act="fixDel" data-k="'+i+'">✕</button></div>';});
-      return h+'</div><button type="button" class="link" data-act="fixAdd">+ Fixkosten-Posten</button>'+
-        '<div class="field" style="margin-top:14px"><label>Daten & Backup'+(S.letztesBackup?" · letztes Backup "+fmtDate(S.letztesBackup):"")+'</label></div>'+
-        '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="export">Backup sichern</button><button type="button" class="btn" data-act="import">Backup laden</button></div>';},
-    onSave:y=>{const fx=y._fix.filter(f=>String(f.name).trim()).map(f=>({id:f.id||uid(),name:String(f.name).trim(),betrag:num(String(f.betrag).replace(/['’\s]/g,"").replace(",","."))}));
-      delete y._fix; S.settings=Object.assign(S.settings,y); S.fixkosten=fx;}});
+    extra:()=>'<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="budget">Lohn & Fixkosten</button><button type="button" class="btn" data-act="sparziel">Sparziel</button></div>'+
+      '<div class="field" style="margin-top:6px"><label>Daten & Backup'+(S.letztesBackup?" · letztes Backup "+fmtDate(S.letztesBackup):"")+'</label></div>'+
+      '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="export">Backup sichern</button><button type="button" class="btn" data-act="import">Backup laden</button></div>',
+    onSave:y=>{S.settings.tradingLimit=y.tradingLimit;S.settings.usdChf=y.usdChf||0.81;}});
 }
 function syncFix(){if(!sheetState||!sheetState.values._fix)return;document.querySelectorAll("[data-fix]").forEach(el=>{sheetState.values._fix[Number(el.dataset.fix)][el.dataset.p]=el.value;});}
 
@@ -470,7 +576,8 @@ document.addEventListener("click",ev=>{
   if(a==="sheetBg"){if(ev.target===b)closeSheet();return;}
   if(!S&&a!=="tab")return;
   switch(a){
-    case "tab": tab=k; render(); window.scrollTo(0,0); break;
+    case "tab": tab=k; render(); window.scrollTo(0,0); if(k==="vermoegen"||k==="uebersicht")fetchKurse(false); break;
+    case "kurse": fetchKurse(true); break;
     case "jahr": jahr=Number(k); render(); break;
     case "add": formEinnahme(null,"haare"); break;
     case "quick": formEinnahme(null,k); break;
@@ -485,6 +592,8 @@ document.addEventListener("click",ev=>{
     case "seg": syncFix(); syncForm(); sheetState.values[b.dataset.f]=k; drawSheet(); break;
     case "fixAdd": syncFix(); syncForm(); sheetState.values._fix.push({id:uid(),name:"",betrag:""}); drawSheet(); break;
     case "fixDel": syncFix(); syncForm(); sheetState.values._fix.splice(Number(k),1); drawSheet(); break;
+    case "budget": formBudget(); break;
+    case "sparziel": formSparziel(); break;
     case "export": exportBackup(); break;
     case "import": importBackup(); break;
     case "monat": openMonat(k); break;
@@ -499,10 +608,12 @@ document.addEventListener("submit",ev=>{
   closeSheet(); save(); render(); toast("Gespeichert");
 });
 
+document.addEventListener("input",ev=>{if(sheetState&&sheetState.live&&ev.target.closest(".sheet"))sheetState.live();});
 let toastT=null;
 function toast(msg){const r=document.getElementById("toastRoot");r.innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';clearTimeout(toastT);toastT=setTimeout(()=>{r.innerHTML="";},2400);}
 
 start();
+fetchKurse(true);
 // Offline-Speicher aktivieren (siehe sw.js)
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js");}catch(e){}
 })();
