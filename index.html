@@ -157,6 +157,8 @@ function zeile(label,n,o){o=o||{};const r=Math.round(n);
   const txt=(o.vz?(r<0?"− ":r>0?"+ ":""):(r<0?"− ":""))+nf.format(Math.abs(r));
   const cls=o.farbe?(r<0?" neg":r>0?" pos":""):"";
   return '<div class="zr'+(o.gross?" gross":"")+'"><span class="zl">'+label+'</span><span class="zc">CHF</span><span class="zn'+cls+'">'+txt+'</span></div>';}
+// Stückpreis: ab 1'000 ohne Rappen, sonst 2 Stellen, unter 1 Franken 4 Stellen
+function kursText(p){p=num(p);const d=p>=1000?0:p>=1?2:4;return new Intl.NumberFormat("de-CH",{minimumFractionDigits:d,maximumFractionDigits:d}).format(p);}
 function sgnC(n){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+"CHF "+nf.format(Math.abs(r));}
 function sgn(n,suffix){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+nf.format(Math.abs(r))+(suffix?" "+suffix:"");}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -490,7 +492,7 @@ function viewVermoegen(){
       let sub="", extra="";
       if(istLive(v)){
         const kv=kursVon(v);
-        sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+"CHF "+nf.format(kv.chf):" · Kurs nicht gefunden");
+        sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+"CHF "+kursText(kv.chf):" · Kurs nicht gefunden");
         const ein=num(v.einstand);
         if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s" style="text-align:right;font-weight:700;'+(p<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
       }else{
