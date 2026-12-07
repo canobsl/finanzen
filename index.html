@@ -107,7 +107,7 @@ nav button.on{color:var(--gold)}
 .glas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .glas button{position:relative;height:72px;border:none;background:none;padding:0;color:#4A505C;display:flex;align-items:center;justify-content:center}
 .glas button.on{color:var(--gold)}
-.glas .ml{position:absolute;left:0;right:0;top:20px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:#E6F1FF;line-height:1.1}
+.glas .ml{position:absolute;left:0;right:0;top:20px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8.5px;font-weight:700;color:#E6F1FF;line-height:1.1}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
 .cal .wd{font-size:12px;color:var(--muted)}
 .cal .d{height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;border:none;background:none;color:var(--text);padding:0}
@@ -139,6 +139,7 @@ const KATS={fluessig:"Flüssig",notgroschen:"Notgroschen",krypto:"Krypto",gold:"
 const KAT_FARBE={fluessig:"#4D9BFF",notgroschen:"#4ADE80",krypto:"#FB923C",gold:"#FACC15",boerse:"#A78BFA"};
 const nf=new Intl.NumberFormat("de-CH",{maximumFractionDigits:0});
 const nf2=new Intl.NumberFormat("de-CH",{maximumFractionDigits:2});
+const nf4=new Intl.NumberFormat("de-CH",{maximumFractionDigits:10});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function num(v){const n=Number(v);return isFinite(n)?n:0;}
 function chf(n){return "CHF "+nf.format(Math.round(n));}
@@ -299,10 +300,17 @@ async function fetchKurse(force){
   try{
     const jetzt=Date.now(); const neu={};
     if(!S.kurse||typeof S.kurse!=="object")S.kurse={};
-    // 1. Versuch: CoinGecko (alle Coins auf einmal)
-    try{
-      const d=await holeJson("https://api.coingecko.com/api/v3/simple/price?vs_currencies=chf&ids="+encodeURIComponent(ids.join(",")));
-      ids.forEach(id=>{const p=d&&d[id]&&Number(d[id].chf);if(p>0)neu[id]=p;});
+    // Gold: echter Goldpreis pro Unze (Spot XAU, wie bei Revolut), nicht der XAUT-Tokenkurs
+    const goldIds=ids.filter(id=>id==="tether-gold"||id==="pax-gold");
+    if(goldIds.length){
+      try{const d=await holeJson("https://api.coinbase.com/v2/exchange-rates?currency=XAU");
+        const p=Number(d&&d.data&&d.data.rates&&d.data.rates.CHF);if(p>0)goldIds.forEach(id=>{neu[id]=p;});}catch(e){}
+    }
+    // Danach CoinGecko für alles andere (alle Coins auf einmal)
+    const rest=ids.filter(id=>!neu[id]);
+    if(rest.length)try{
+      const d=await holeJson("https://api.coingecko.com/api/v3/simple/price?vs_currencies=chf&ids="+encodeURIComponent(rest.join(",")));
+      rest.forEach(id=>{const p=d&&d[id]&&Number(d[id].chf);if(p>0)neu[id]=p;});
     }catch(e){}
     // 2. Versuch: Coinbase für alles, was fehlt (Gold = XAU, 1 XAUT = 1 Unze Gold)
     const fehlt=ids.filter(id=>!neu[id]);
@@ -375,8 +383,8 @@ function viewUebersicht(){
   // Vermögen
   h+='<div class="card"><div class="sub">Gesamtvermögen</div><div class="big">'+chf(total)+'</div><div class="stack">';
   Object.keys(KATS).forEach(k=>{if(kat[k]>0&&total>0)h+='<div style="width:'+(kat[k]/total*100).toFixed(1)+'%;background:'+KAT_FARBE[k]+'"></div>';});
-  h+='</div><div class="legend">';
-  Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+' '+nf.format(kat[k])+'</span>';});
+  h+='</div><div class="kv">';
+  Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<div class="row"><span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+'</span><span class="b" style="color:var(--text)">'+nf.format(kat[k])+'</span></div>';});
   h+='</div></div>';
   // Budget
   h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">Budget '+MONATE_LANG[d.getMonth()]+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
@@ -455,7 +463,7 @@ function viewVermoegen(){
   const kat=vermoegenNachKat(); const total=Object.values(kat).reduce((a,b)=>a+b,0);
   const hatLive=S.vermoegen.some(istLive); const lz=letzteKursZeit();
   let h=head("Stand aller Konten","Vermögen",'<button class="iconbtn primary" data-act="addVerm" aria-label="Konto hinzufügen">'+ICON.plus+'</button>');
-  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="sub" style="margin-top:4px">Flüssig '+chf(kat.fluessig+kat.notgroschen)+' · Investiert '+chf(total-kat.fluessig-kat.notgroschen)+'</div>';
+  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="kv"><div class="row"><span>Flüssig</span><span class="b">'+chf(kat.fluessig)+'</span></div><div class="row"><span>Notgroschen</span><span class="b">'+chf(kat.notgroschen)+'</span></div><div class="row"><span>Aktueller Wert am Markt</span><span class="b">'+chf(total-kat.fluessig-kat.notgroschen)+'</span></div></div>';
   if(hatLive){
     h+='<div class="hr"></div><div class="row"><div class="sub">'+(kursLaedt?"Kurse werden geladen …":kursFehler?'<span class="neg">Offline</span> · letzter Stand '+zeitText(lz):"Live-Kurse · "+zeitText(lz))+'</div><button class="link" style="padding:0 0 0 10px" data-act="kurse">Aktualisieren</button></div>';
   }
@@ -468,9 +476,9 @@ function viewVermoegen(){
       let sub="", extra="";
       if(istLive(v)){
         const kv=kursVon(v);
-        sub=nf2.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+nf.format(kv.chf):" · Kurs nicht gefunden");
+        sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+nf.format(kv.chf):" · Kurs nicht gefunden");
         const ein=num(v.einstand);
-        if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s '+(p<0?"neg":"pos")+'" style="text-align:right">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*10)/10))+" %</div>";}
+        if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s" style="text-align:right;font-weight:700;'+(p<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
       }else{
         sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
       }
@@ -582,8 +590,9 @@ function viewErnaehrung(){
   h+='<div class="grid2" style="margin-bottom:12px"><div class="mini"><div class="sub">Kalorien</div><div class="v">'+nf.format(kcal)+'</div><div class="sub">von '+nf.format(zk)+' kcal</div><div class="bar"><div style="width:'+pk.toFixed(0)+'%'+(kcal>zk&&zk>0?";background:var(--red)":"")+'"></div></div></div>'+
     '<div class="mini"><div class="sub">Protein</div><div class="v">'+nf.format(prot)+' g</div><div class="sub">von '+nf.format(zp)+' g</div><div class="bar"><div style="width:'+pp.toFixed(0)+'%;background:var(--gold2)"></div></div></div></div>';
   const lit=t.wasser*0.25;
-  h+='<div class="card"><div class="row"><span class="b">Wasser</span><span class="sub">'+nf2.format(lit)+' L von '+nf2.format(zl)+' L</span></div><div class="glas">';
-  for(let i=1;i<=zw;i++){const on=i<=t.wasser;h+='<button class="'+(on?"on":"")+'" data-act="wasser" data-k="'+i+'" aria-label="Glas '+i+', 250 ml'+(on?", getrunken":"")+'"><svg width="52" height="66" viewBox="0 0 52 66" aria-hidden="true"><path d="M4 4 H48 L43 62 H9 Z" fill="'+(on?"#1E3F6E":"none")+'" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>'+(on?'<span class="ml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>250 ml</span>':'')+'</button>';}
+  const wOk=t.wasser>=zw;
+  h+='<div class="card'+(wOk?" ziel-ok":"")+'"><div class="row"><span class="b">Wasser'+(wOk?' <span class="pos">· Ziel erreicht</span>':'')+'</span>'+(wOk?'<span class="check" aria-hidden="true">'+ICON.check+'</span>':'<span class="sub">'+nf2.format(lit)+' L von '+nf2.format(zl)+' L</span>')+'</div><div class="glas">';
+  for(let i=1;i<=zw;i++){const on=i<=t.wasser;h+='<button class="'+(on?"on":"")+'" data-act="wasser" data-k="'+i+'" aria-label="Glas '+i+', 250 ml'+(on?", getrunken":"")+'"><svg width="52" height="66" viewBox="0 0 52 66" aria-hidden="true"><path d="M4 4 H48 L43 62 H9 Z" fill="'+(on?"#1E3F6E":"none")+'" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>'+(on?'<span class="ml"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>250 ml</span>':'')+'</button>';}
   h+='</div></div>';
   h+='<h2>Mahlzeiten heute</h2><div class="list">';
   const sortiert=t.essen.slice().sort((a,b)=>Object.keys(ARTEN).indexOf(a.art)-Object.keys(ARTEN).indexOf(b.art));
