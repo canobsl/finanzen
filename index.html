@@ -89,8 +89,8 @@ nav button.on{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.ziel-ok{animation:none}}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{position:relative;width:40px;height:40px;overflow:hidden;border-radius:10px;background:#000;flex:none}
-.logo img{position:absolute;width:80px;height:80px;left:-20px;top:-12px}
+.logo{width:48px;height:48px;border-radius:12px;background:#000;flex:none;overflow:hidden}
+.logo img{width:48px;height:48px;display:block;transform:scale(1.18)}
 .lida{font-size:19px;font-weight:700;letter-spacing:3px}
 .ex{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px;margin-bottom:10px}
 .ex .info{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:none;text-align:left;padding:0;min-height:64px}
@@ -104,19 +104,20 @@ nav button.on{color:var(--gold)}
 .week .full{background:var(--dim);color:var(--gold2);font-weight:600}
 .week .half{color:var(--gold2)}
 .week .heute{outline:1.5px solid var(--gold)}
-.glas{display:flex;justify-content:space-between;margin-top:10px}
-.glas button{width:38px;height:46px;border:none;background:none;padding:0;color:#4A505C}
+.glas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.glas button{position:relative;height:72px;border:none;background:none;padding:0;color:#4A505C;display:flex;align-items:center;justify-content:center}
 .glas button.on{color:var(--gold)}
+.glas .ml{position:absolute;left:0;right:0;top:20px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:700;color:#E6F1FF;line-height:1.1}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
 .cal .wd{font-size:12px;color:var(--muted)}
 .cal .d{height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;border:none;background:none;color:var(--text);padding:0}
 .cal .d.fut{color:#5A6170}
-.cal .d.ok{background:var(--dim);color:#CFE6FF;font-weight:600}
-.cal .d.r{background:rgba(248,113,113,.12);color:var(--red)}
+.cal .d.ok{background:rgba(74,222,128,.14);color:#BBF7D0;font-weight:700;box-shadow:0 0 0 1.5px var(--green),0 0 12px rgba(74,222,128,.45)}
+.cal .d.r{background:rgba(248,113,113,.14);color:#FECACA;font-weight:700;box-shadow:0 0 0 1.5px var(--red),0 0 12px rgba(248,113,113,.4)}
 .cal .d.heute{outline:2px solid var(--gold);outline-offset:-2px}
 .serie{font-size:72px;font-weight:800;line-height:1;color:var(--gold2);text-align:center;margin-top:6px}
 .bigbtn{width:100%;min-height:56px;border-radius:18px;border:none;font-size:17px;font-weight:700;background:var(--gold);color:#07080B;margin-bottom:12px}
-.bigbtn.done{background:var(--dim);color:#CFE6FF;border:1px solid var(--gold)}
+.bigbtn.done{background:rgba(74,222,128,.1);color:#BBF7D0;border:1px solid var(--green);box-shadow:0 0 18px rgba(74,222,128,.35)}
 .check{width:24px;height:24px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 </style>
 </head>
@@ -134,8 +135,8 @@ nav button.on{color:var(--gold)}
 const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const TYPEN={job:"Lohn (Job)",haare:"Haare schneiden",trading:"Trading",sonstiges:"Business",gesamt:"Monatstotal"};
-const KATS={fluessig:"Flüssig",krypto:"Krypto",gold:"Gold",boerse:"Börse & Broker"};
-const KAT_FARBE={fluessig:"var(--gold)",krypto:"var(--violet)",gold:"#E0B43A",boerse:"var(--blue)"};
+const KATS={fluessig:"Flüssig",notgroschen:"Notgroschen",krypto:"Krypto",gold:"Gold",boerse:"Börse & Broker"};
+const KAT_FARBE={fluessig:"#4D9BFF",notgroschen:"#4ADE80",krypto:"#FB923C",gold:"#FACC15",boerse:"#A78BFA"};
 const nf=new Intl.NumberFormat("de-CH",{maximumFractionDigits:0});
 const nf2=new Intl.NumberFormat("de-CH",{maximumFractionDigits:2});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -176,7 +177,7 @@ const LEER={v:1,settings:{lohn:4932,usdChf:0.81,tradingLimit:200,sparzielName:"N
     {id:"u2",name:"Kniebeugen",wdh:"3 × 15",pause:"60 s",bild:"kniebeuge"},
     {id:"u3",name:"Plank",wdh:"3 × 45 Sek.",pause:"45 s",bild:"plank"},
     {id:"u4",name:"Ausfallschritte",wdh:"3 × 10 pro Bein",pause:"60 s",bild:"ausfall"}],log:{}},
-  ernaehrung:{ziel:{kcal:2400,protein:150,wasser:8},tage:{}},
+  ernaehrung:{ziel:{kcal:2400,protein:150,wasser:8,liter:2},tage:{}},
   nofap:{tage:{}}};
 let S=null;           // aktueller Datenstand
 let tab="uebersicht";
@@ -213,7 +214,7 @@ function istLeer(){return !S.einnahmen.length&&!S.vermoegen.length&&!S.trading.l
 
 function start(){
   let d=null; try{d=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
-  S=normalize(d); migrate();
+  S=normalize(d); migrate(); migrate3();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
 }
@@ -243,7 +244,7 @@ function importBackup(){
       let d; try{d=JSON.parse(String(r.result));}catch(e){toast("Datei ist kein gültiges Backup");return;}
       if(!d||typeof d!=="object"||!Array.isArray(d.einnahmen)){toast("Datei ist kein gültiges Backup");return;}
       if(!istLeer()&&!confirmBox())return;
-      S=normalize(d); save(); migrate(); closeSheet(); render(); toast("Daten importiert");
+      S=normalize(d); save(); migrate(); migrate3(); closeSheet(); render(); toast("Daten importiert");
     };
     r.readAsText(f);
   };
@@ -255,11 +256,13 @@ function confirmBox(){return window.confirm("Aktuelle Daten durch das Backup ers
 function usd2chf(v){return num(v)*num(S.settings.usdChf||0.81);}
 function inChf(betrag,waehrung){return waehrung==="USD"?usd2chf(betrag):num(betrag);}
 function fixSumme(){return S.fixkosten.reduce((a,f)=>a+num(f.betrag),0);}
-function vermoegenNachKat(){const r={fluessig:0,krypto:0,gold:0,boerse:0};S.vermoegen.forEach(v=>{r[v.kategorie in r?v.kategorie:"boerse"]+=wert(v);});return r;}
+function vermoegenNachKat(){const r={fluessig:0,notgroschen:0,krypto:0,gold:0,boerse:0};S.vermoegen.forEach(v=>{r[v.kategorie in r?v.kategorie:"boerse"]+=wert(v);});return r;}
+// Lohn kommt am 25., fällt der auf Sa/So schon am Freitag davor
+function lohnTag(y,mi){const d=new Date(y,mi,25);const w=d.getDay();if(w===6)d.setDate(24);else if(w===0)d.setDate(23);return d;}
 function monatEinnahmen(m){
-  const r={job:0,business:0,gesamt:0,total:0};
+  const r={job:0,business:0,gesamt:0,total:0,haare:0,trading:0,sonst:0};
   S.einnahmen.forEach(e=>{if(ym(e.datum)!==m)return;const b=num(e.betrag);
-    if(e.typ==="job")r.job+=b;else if(e.typ==="gesamt")r.gesamt+=b;else r.business+=b;r.total+=b;});
+    if(e.typ==="job")r.job+=b;else if(e.typ==="gesamt")r.gesamt+=b;else{r.business+=b;if(e.typ==="haare")r.haare+=b;else if(e.typ==="trading")r.trading+=b;else r.sonst+=b;}r.total+=b;});
   return r;
 }
 function tradingSummen(){
@@ -355,9 +358,11 @@ function viewUebersicht(){
   const m=curYM(), d=new Date();
   const kat=vermoegenNachKat(); const total=Object.values(kat).reduce((a,b)=>a+b,0);
   const ein=monatEinnahmen(m);
-  const lohnIst=ein.job>0; const lohn=lohnIst?ein.job:num(S.settings.lohn);
+  const lt=lohnTag(d.getFullYear(),d.getMonth()); const lohnDa=today()>=iso(lt);
+  const lohnIst=ein.job>0||lohnDa; const lohn=ein.job>0?ein.job:num(S.settings.lohn);
+  const ltText=["So","Mo","Di","Mi","Do","Fr","Sa"][lt.getDay()]+", "+lt.getDate()+". "+MONATE[lt.getMonth()];
   const fix=fixSumme(); const uebrig=lohn-fix+ein.business;
-  const ziel=num(S.settings.sparziel); const stand=sparStand(); const pz=ziel>0?Math.min(100,stand/ziel*100):0; const ok=ziel>0&&stand>=ziel; const sk=sparKonto();
+  const ziel=num(S.settings.sparziel); const stand=sparStand(); const pz=ziel>0?Math.min(100,stand/ziel*100):0; const ok=ziel>0&&stand>=ziel; const standAnz=ziel>0?Math.min(stand,ziel):stand;
   const tr=tradingSummen();
   let h=head(MONATE_LANG[d.getMonth()]+" "+d.getFullYear(),"Übersicht",
     '<button class="iconbtn primary" data-act="add" aria-label="Neuer Eintrag">'+ICON.plus+'</button>');
@@ -374,14 +379,16 @@ function viewUebersicht(){
   Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+' '+nf.format(kat[k])+'</span>';});
   h+='</div></div>';
   // Budget
-  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">Budget '+MONATE_LANG[d.getMonth()]+'</div><div class="sub">'+(lohnIst?"Lohn erhalten":"Lohn erwartet")+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
+  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">Budget '+MONATE_LANG[d.getMonth()]+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
     '<div class="row"><span>Lohn (Job)</span><span class="b pos">'+sgn(lohn)+'</span></div>'+
     '<div class="row"><span>Fixkosten ('+S.fixkosten.length+')</span><span class="b">'+sgn(-fix)+'</span></div>'+
-    '<div class="row"><span>Business (Haare, Trading …)</span><span class="b '+(ein.business<0?"neg":"pos")+'">'+sgn(ein.business)+'</span></div></div>'+
-    '<div class="hr"></div><div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Übrig</span><span class="gold" style="font-size:22px;font-weight:700">'+chf(uebrig)+'</span></div></div>';
+    '<div class="row"><span>Haare schneiden</span><span class="b '+(ein.haare<0?"neg":"pos")+'">'+sgn(ein.haare)+'</span></div>'+
+    '<div class="row"><span>Trading-Einnahmen</span><span class="b '+(ein.trading<0?"neg":"pos")+'">'+sgn(ein.trading)+'</span></div>'+
+    (ein.sonst?'<div class="row"><span>Business sonstiges</span><span class="b '+(ein.sonst<0?"neg":"pos")+'">'+sgn(ein.sonst)+'</span></div>':'')+'</div>'+
+    '<div class="hr"></div><div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Netto '+MONATE_LANG[d.getMonth()]+'</span><span class="gold" style="font-size:22px;font-weight:700">'+chf(uebrig)+'</span></div></div>';
   // Sparziel + Trading
-  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+(sk?' · '+esc(sk.name):'')+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+nf.format(stand)+' von '+nf.format(ziel)+'</div></button>'+
-     '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading netto</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgn(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">CHF, alles umgerechnet</div></button></div>';
+  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+(S.vermoegen.some(v=>v.kategorie==="notgroschen")?nf.format(standAnz)+' von '+nf.format(ziel):'Konto unter Vermögen mit Kategorie Notgroschen anlegen')+'</div></button>'+
+     '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading PnL</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgn(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">CHF, alles umgerechnet</div></button></div>';
   // Rechnungen
   const offen=S.rechnungen.filter(r=>!r.bezahlt).sort((a,b)=>String(a.faellig).localeCompare(String(b.faellig)));
   const summeOffen=offen.reduce((a,r)=>a+num(r.betrag),0);
@@ -448,7 +455,7 @@ function viewVermoegen(){
   const kat=vermoegenNachKat(); const total=Object.values(kat).reduce((a,b)=>a+b,0);
   const hatLive=S.vermoegen.some(istLive); const lz=letzteKursZeit();
   let h=head("Stand aller Konten","Vermögen",'<button class="iconbtn primary" data-act="addVerm" aria-label="Konto hinzufügen">'+ICON.plus+'</button>');
-  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="sub" style="margin-top:4px">Flüssig '+chf(kat.fluessig)+' · Investiert '+chf(total-kat.fluessig)+'</div>';
+  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="sub" style="margin-top:4px">Flüssig '+chf(kat.fluessig+kat.notgroschen)+' · Investiert '+chf(total-kat.fluessig-kat.notgroschen)+'</div>';
   if(hatLive){
     h+='<div class="hr"></div><div class="row"><div class="sub">'+(kursLaedt?"Kurse werden geladen …":kursFehler?'<span class="neg">Offline</span> · letzter Stand '+zeitText(lz):"Live-Kurse · "+zeitText(lz))+'</div><button class="link" style="padding:0 0 0 10px" data-act="kurse">Aktualisieren</button></div>';
   }
@@ -568,13 +575,15 @@ let ernZuletzt=[];
 function viewErnaehrung(){
   const Z=S.ernaehrung.ziel, t=ernLesen(today());
   const kcal=t.essen.reduce((a,e)=>a+num(e.kcal),0), prot=t.essen.reduce((a,e)=>a+num(e.protein),0);
-  const zk=num(Z.kcal), zp=num(Z.protein), zw=Math.max(1,Math.min(12,Math.round(num(Z.wasser))||8));
+  const zk=num(Z.kcal), zp=num(Z.protein), zl=num(Z.liter)||2, zw=Math.max(1,Math.min(20,Math.round(zl*4)));
   const pk=zk>0?Math.min(100,kcal/zk*100):0, pp=zp>0?Math.min(100,prot/zp*100):0;
   let h=head("Heute, "+fmtDate(today()),"Ernährung",'<button class="iconbtn primary" data-act="ernAdd" aria-label="Mahlzeit eintragen">'+ICON.plus+'</button>');
+  h+='<button class="btn" style="width:100%;margin-bottom:12px;color:var(--gold)" data-act="ernZiel">Ziele einstellen: Kalorien, Protein, Wasser</button>';
   h+='<div class="grid2" style="margin-bottom:12px"><div class="mini"><div class="sub">Kalorien</div><div class="v">'+nf.format(kcal)+'</div><div class="sub">von '+nf.format(zk)+' kcal</div><div class="bar"><div style="width:'+pk.toFixed(0)+'%'+(kcal>zk&&zk>0?";background:var(--red)":"")+'"></div></div></div>'+
     '<div class="mini"><div class="sub">Protein</div><div class="v">'+nf.format(prot)+' g</div><div class="sub">von '+nf.format(zp)+' g</div><div class="bar"><div style="width:'+pp.toFixed(0)+'%;background:var(--gold2)"></div></div></div></div>';
-  h+='<div class="card"><div class="row"><span class="b">Wasser</span><span class="sub">'+t.wasser+' von '+zw+' Gläsern</span></div><div class="glas">';
-  for(let i=1;i<=zw;i++)h+='<button class="'+(i<=t.wasser?"on":"")+'" data-act="wasser" data-k="'+i+'" aria-label="Glas '+i+'"><svg width="26" height="34" viewBox="0 0 28 36" aria-hidden="true"><path d="M3 3 H25 L22 33 H6 Z" fill="'+(i<=t.wasser?"#1E3F6E":"none")+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>';
+  const lit=t.wasser*0.25;
+  h+='<div class="card"><div class="row"><span class="b">Wasser</span><span class="sub">'+nf2.format(lit)+' L von '+nf2.format(zl)+' L</span></div><div class="glas">';
+  for(let i=1;i<=zw;i++){const on=i<=t.wasser;h+='<button class="'+(on?"on":"")+'" data-act="wasser" data-k="'+i+'" aria-label="Glas '+i+', 250 ml'+(on?", getrunken":"")+'"><svg width="52" height="66" viewBox="0 0 52 66" aria-hidden="true"><path d="M4 4 H48 L43 62 H9 Z" fill="'+(on?"#1E3F6E":"none")+'" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>'+(on?'<span class="ml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg>250 ml</span>':'')+'</button>';}
   h+='</div></div>';
   h+='<h2>Mahlzeiten heute</h2><div class="list">';
   const sortiert=t.essen.slice().sort((a,b)=>Object.keys(ARTEN).indexOf(a.art)-Object.keys(ARTEN).indexOf(b.art));
@@ -585,7 +594,7 @@ function viewErnaehrung(){
   const seen={}; ernZuletzt=[];
   Object.keys(S.ernaehrung.tage).sort().reverse().forEach(k=>{ernLesen(k).essen.slice().reverse().forEach(e=>{const n=String(e.name||"").toLowerCase();if(n&&!seen[n]&&ernZuletzt.length<6){seen[n]=1;ernZuletzt.push(e);}});});
   if(ernZuletzt.length){h+='<h2>Schnell nochmals</h2><div class="chips" style="flex-wrap:wrap">'+ernZuletzt.map((e,i)=>'<button class="chip" data-act="ernQuick" data-k="'+i+'">+ '+esc(e.name)+'</button>').join("")+'</div>';}
-  h+='<div class="card"><div class="b" style="font-size:14px">Vorschlag</div><div class="sub" style="margin-top:6px;line-height:1.45">Halte es einfach: zähle nur Kalorien, Protein und Wasser. Faustregel Protein: etwa 1.6 bis 2 g pro kg Körpergewicht. Ein Glas = 2.5 dl.</div><button class="link" data-act="ernZiel">Ziele anpassen</button></div>';
+  h+='<div class="card"><div class="b" style="font-size:14px">Vorschlag</div><div class="sub" style="margin-top:6px;line-height:1.45">Halte es einfach: zähle nur Kalorien, Protein und Wasser. Faustregel Protein: etwa 1.6 bis 2 g pro kg Körpergewicht. Ein Glas = 250 ml.</div></div>';
   return h;
 }
 function formEssen(x,vorlage){
@@ -603,11 +612,11 @@ function formEssen(x,vorlage){
 function standardArt(){const h=new Date().getHours();return h<10?"fruehstueck":h<14?"mittag":h<17?"snack":"abend";}
 function formZiele(){
   const Z=S.ernaehrung.ziel;
-  openSheet({title:"Ernährungs-Ziele",values:{kcal:Z.kcal,protein:Z.protein,wasser:Z.wasser},fields:[
-    {key:"kcal",label:"Kalorien pro Tag",type:"number"},
-    {key:"protein",label:"Protein pro Tag (g)",type:"number"},
-    {key:"wasser",label:"Wasser (Gläser à 2.5 dl, max. 12)",type:"number"}],
-    onSave:y=>{S.ernaehrung.ziel={kcal:y.kcal||2400,protein:y.protein||150,wasser:Math.max(1,Math.min(12,Math.round(y.wasser)||8))};}});
+  openSheet({title:"Ernährungs-Ziele",values:{kcal:Z.kcal,protein:Z.protein,liter:num(Z.liter)||2},fields:[
+    {key:"kcal",label:"Kalorien pro Tag (kcal)",type:"number",placeholder:"z.B. 2400"},
+    {key:"protein",label:"Protein pro Tag (g)",type:"number",placeholder:"z.B. 150"},
+    {key:"liter",label:"Wasser pro Tag in Litern (1 Glas = 250 ml, max. 5 L)",type:"number",placeholder:"z.B. 2.5"}],
+    onSave:y=>{const l=Math.max(0.25,Math.min(5,Math.round((y.liter||2)*4)/4));S.ernaehrung.ziel={kcal:y.kcal||2400,protein:y.protein||150,liter:l,wasser:Math.round(l*4)};}});
 }
 
 // No-Fap
@@ -622,7 +631,7 @@ function viewNofap(){
   const ziel=STUFEN.find(x=>x>serie)||(Math.floor(serie/100)+1)*100; const p=Math.min(100,serie/ziel*100);
   let h=head("Tag für Tag","No-Fap","");
   h+='<div class="card" style="text-align:center"><div class="sub">Aktuelle Serie</div><div class="serie">'+serie+'</div><div style="font-size:15px;margin-top:4px">'+(serie===1?"Tag":"Tage")+' am Stück</div>'+
-    '<div class="row sub" style="margin-top:14px"><span>Nächstes Ziel: '+ziel+' Tage</span><span>Rekord: '+rekord+'</span></div><div class="bar"><div style="width:'+p.toFixed(0)+'%"></div></div></div>';
+    '<div class="row sub" style="margin-top:14px"><span>Nächstes Ziel: '+ziel+' Tage</span><span>Rekord: '+rekord+'</span></div><div class="bar"><div style="width:'+p.toFixed(0)+'%;background:var(--green)"></div></div></div>';
   h+='<button class="bigbtn'+(heute==="ok"?" done":"")+'" data-act="nfHeute">'+(heute==="ok"?"Heute geschafft ✓":"Heute geschafft? Abhaken")+'</button>';
   h+='<div style="text-align:center;margin:-6px 0 8px"><button class="link" style="color:var(--muted)" data-act="nfRueckfall">'+(heute==="r"?"Rückfall heute entfernen":"Rückfall heute eintragen")+'</button></div>';
   // Kalender
@@ -631,11 +640,11 @@ function viewNofap(){
   h+='<div class="card"><div class="row"><button class="iconbtn" data-act="nfMon" data-k="-1" aria-label="Vormonat">'+ICON.links+'</button><span class="b">'+MONATE_LANG[mi]+' '+y+'</span><button class="iconbtn" data-act="nfMon" data-k="1" aria-label="Nächster Monat"'+(istJetzt?' disabled style="opacity:.3"':'')+'>'+ICON.rechts+'</button></div><div class="cal">';
   WT.forEach(w=>{h+='<span class="wd">'+w+'</span>';});
   for(let i=0;i<leer;i++)h+='<span></span>';
-  const t0=today(); let okMonat=0;
-  for(let dd=1;dd<=tage;dd++){const k=m+"-"+String(dd).padStart(2,"0");const st=nfStatus(k);if(st==="ok")okMonat++;
+  const t0=today(); let okMonat=0, rMonat=0;
+  for(let dd=1;dd<=tage;dd++){const k=m+"-"+String(dd).padStart(2,"0");const st=nfStatus(k);if(st==="ok")okMonat++;if(st==="r")rMonat++;
     if(k>t0)h+='<span class="d fut">'+dd+'</span>';
     else h+='<button class="d'+(st?" "+st:"")+(k===t0?" heute":"")+'" data-act="nfTag" data-k="'+k+'" aria-label="'+dd+'. '+MONATE_LANG[mi]+(st==="ok"?", geschafft":st==="r"?", Rückfall":"")+'">'+dd+'</button>';}
-  h+='</div><div class="legend"><span><span class="dot" style="background:var(--gold)"></span>geschafft ('+okMonat+')</span><span><span class="dot" style="background:var(--red)"></span>Rückfall</span></div></div>';
+  h+='</div><div class="legend"><span><span class="dot" style="background:var(--green)"></span>geschafft ('+okMonat+')</span><span><span class="dot" style="background:var(--red)"></span>Rückfall ('+rMonat+')</span></div></div>';
   h+='<div class="status">Vergangenen Tag antippen: geschafft, dann Rückfall, dann leer. Rückfall? Einfach eintragen, die Serie startet neu, der Kalender bleibt.</div>';
   return h;
 }
@@ -691,7 +700,7 @@ function formEinnahme(e,preset,monatKey){
     onDelete:neu?null:()=>{S.einnahmen=S.einnahmen.filter(y=>y.id!==v.id);S.trading=S.trading.filter(t=>t.einnahmeId!==v.id);}});
 }
 function vermFelder(v){
-  const f=[{key:"name",label:"Name",type:"text",placeholder:v.kategorie==="gold"?"z.B. Revolut Gold":v.kategorie==="krypto"?"z.B. Ledger Bitcoin":v.kategorie==="fluessig"?"z.B. UBS Konto, Bargeld":"z.B. Broker"},
+  const f=[{key:"name",label:"Name",type:"text",placeholder:v.kategorie==="gold"?"z.B. Revolut Gold":v.kategorie==="krypto"?"z.B. Ledger Bitcoin":v.kategorie==="fluessig"?"z.B. UBS Konto, Bargeld":v.kategorie==="notgroschen"?"z.B. Notgroschen Sparkonto":"z.B. Broker"},
     {key:"kategorie",label:"Kategorie",type:"seg",options:Object.entries(KATS)}];
   if(v.kategorie==="krypto")f.push(
     {key:"coin",label:"Coin (z.B. BTC, ETH, SOL)",type:"text",placeholder:"BTC"},
@@ -773,15 +782,15 @@ function formBudget(){
       S.fixkosten=y._fix.filter(f=>String(f.name).trim()||parseNum(f.betrag)).map(f=>({id:f.id||uid(),name:String(f.name).trim()||"Posten",betrag:parseNum(f.betrag)}));}});
 }
 function sparKonto(){const id=S.settings.sparzielKonto;return id?S.vermoegen.find(v=>v.id===id)||null:null;}
-function sparStand(){const k=sparKonto();if(k)return wert(k);return vermoegenNachKat().fluessig;}
+function sparStand(){return vermoegenNachKat().notgroschen;}
 function formSparziel(){
-  const v={sparzielName:S.settings.sparzielName,sparziel:S.settings.sparziel,sparzielKonto:S.settings.sparzielKonto||""};
-  const opts=[["","Alle flüssigen"]].concat(S.vermoegen.filter(x=>x.kategorie==="fluessig").map(x=>[x.id,x.name]));
+  const v={sparzielName:S.settings.sparzielName,sparziel:S.settings.sparziel};
   openSheet({title:"Sparziel",values:v,fields:[
     {key:"sparzielName",label:"Name",type:"text",placeholder:"Notgroschen"},
     {key:"sparziel",label:"Ziel in CHF",type:"number"},
-    {key:"sparzielKonto",label:"Was zählt dazu?",type:"seg",options:opts}],
-    onSave:y=>{S.settings.sparzielName=y.sparzielName||"Sparziel";S.settings.sparziel=parseNum(y.sparziel);S.settings.sparzielKonto=y.sparzielKonto||"";}});
+    ],
+    extra:()=>'<div class="sub" style="margin:-4px 0 14px">Es zählen nur Konten mit der Kategorie <b>Notgroschen</b> (unter Vermögen). Bargeld zählt nicht dazu. Ab dem Ziel wird nicht weiter gezählt.</div>',
+    onSave:y=>{S.settings.sparzielName=y.sparzielName||"Notgroschen";S.settings.sparziel=parseNum(y.sparziel);}});
 }
 function migrate(){
   if(S.settings.mig2||istLeer())return;
@@ -789,6 +798,13 @@ function migrate(){
   const bar=S.vermoegen.find(v=>/bargeld|bar\b/i.test(v.name));
   if(bar&&!S.settings.sparzielKonto)S.settings.sparzielKonto=bar.id;
   S.settings.mig2=true; save();
+}
+function migrate3(){
+  // v3: Notgroschen ist eigene Kategorie, Bargeld zählt nicht mehr dazu; Wasserziel in Litern
+  if(S.settings.mig3)return;
+  delete S.settings.sparzielKonto;
+  const Z=S.ernaehrung.ziel; if(!num(Z.liter))Z.liter=Math.round(num(Z.wasser||8)*0.25*4)/4||2;
+  S.settings.mig3=true; if(!istLeer())save();
 }
 
 function formSettings(){
