@@ -119,7 +119,7 @@ nav button.on{color:var(--gold)}
 .bigbtn{width:100%;min-height:56px;border-radius:18px;border:none;font-size:17px;font-weight:700;background:var(--gold);color:#07080B;margin-bottom:12px}
 .bigbtn.done{background:rgba(74,222,128,.1);color:#BBF7D0;border:1px solid var(--green);box-shadow:0 0 18px rgba(74,222,128,.35)}
 .zs{display:flex;flex-direction:column;gap:9px;margin-top:14px}
-.zr{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:10px;align-items:baseline;font-size:14px}
+.zr{display:grid;grid-template-columns:minmax(0,1fr) auto 112px;column-gap:10px;align-items:baseline;font-size:14px}
 .zr .zl{color:var(--muted);min-width:0}
 .zr .zc{color:var(--muted);font-size:12px;font-weight:500}
 .zr .zn{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -151,15 +151,17 @@ const nf2=new Intl.NumberFormat("de-CH",{maximumFractionDigits:2});
 const nf4=new Intl.NumberFormat("de-CH",{maximumFractionDigits:10});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function num(v){const n=Number(v);return isFinite(n)?n:0;}
-function chf(n){return "CHF "+nf.format(Math.round(n));}
+const nfR=new Intl.NumberFormat("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2});
+function rp(n){return Math.round(num(n)*100)/100;}
+function chf(n){const r=rp(n);return (r<0?"− ":"")+"CHF "+nfR.format(Math.abs(r));}
 // Betragszeile: Text | CHF | Zahl, sauber untereinander ausgerichtet
-function zeile(label,n,o){o=o||{};const r=Math.round(n);
-  const txt=(o.vz?(r<0?"− ":r>0?"+ ":""):(r<0?"− ":""))+nf.format(Math.abs(r));
+function zeile(label,n,o){o=o||{};const r=rp(n);
+  const txt=(o.vz?(r<0?"− ":r>0?"+ ":""):(r<0?"− ":""))+nfR.format(Math.abs(r));
   const cls=o.farbe?(r<0?" neg":r>0?" pos":""):"";
   return '<div class="zr'+(o.gross?" gross":"")+'"><span class="zl">'+label+'</span><span class="zc">CHF</span><span class="zn'+cls+'">'+txt+'</span></div>';}
 // Stückpreis: ab 1'000 ohne Rappen, sonst 2 Stellen, unter 1 Franken 4 Stellen
 function kursText(p){p=num(p);const d=p>=1000?0:p>=1?2:4;return new Intl.NumberFormat("de-CH",{minimumFractionDigits:d,maximumFractionDigits:d}).format(p);}
-function sgnC(n){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+"CHF "+nf.format(Math.abs(r));}
+function sgnC(n){const r=rp(n);return (r<0?"− ":r>0?"+ ":"")+"CHF "+nfR.format(Math.abs(r));}
 function sgn(n,suffix){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+nf.format(Math.abs(r))+(suffix?" "+suffix:"");}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function ym(dstr){return String(dstr||"").slice(0,7);}
@@ -548,13 +550,14 @@ function viewVermoegen(){
       if(istLive(v)){
         const kv=kursVon(v);
         sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+"CHF "+kursText(kv.chf):" · Kurs nicht gefunden");
-        const ein=num(v.einstand);
-        if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s" style="text-align:right;font-weight:700;'+(p<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
       }else if(v.mfx){
         sub="Myfxbook · "+(v.mfxZeit?(v.mfxWhg&&v.mfxWhg!=="CHF"?esc(v.mfxWhg)+" "+nf2.format(num(v.mfxOrig))+" · ":"")+"Stand "+zeitText(v.mfxZeit):"noch kein Stand")+(mfxStatus&&!mfxStatus.startsWith("Verbunden")?' · <span class="neg">Abruf fehlgeschlagen</span>':'');
       }else{
         sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
       }
+      const ein=num(v.einstand);
+      if(ein>0&&(istLive(v)||v.mfx)){const diff=wert(v)-ein,p=diff/ein*100;
+        extra='<div class="s" style="text-align:right;font-weight:700;white-space:nowrap;'+(diff<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+sgnC(diff)+' · '+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
       h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)||(v.mfx&&v.mfxZeit)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
     });
     h+='</div>';
@@ -798,6 +801,7 @@ function vermFelder(v){
     if(v.mfx&&!mfxKonten.some(a=>a.id===String(v.mfx)))opts.push([String(v.mfx),"Verknüpftes Konto"]);
     f.push({key:"mfx",label:"Live über Myfxbook?",type:"seg",options:opts});
     if(!v.mfx)f.push({key:"betrag",label:"Wert in CHF",type:"number",placeholder:"z.B. 2500"});
+    else f.push({key:"einstand",label:"Startkapital in CHF (für + / − und %)",type:"number",placeholder:"z.B. 1000"});
   }
   else f.push({key:"betrag",label:"Wert in CHF",type:"number",placeholder:"z.B. 2500"});
   f.push({key:"notiz",label:"Notiz (optional)",type:"text"});
@@ -816,8 +820,8 @@ function formVermoegen(x){
         y.coin="XAUT";
         if(!(num(y.menge)>0)){toast("Bitte Menge XAUT eingeben");return false;}
       }else{
-        y.coin="";y.menge="";y.einstand="";
-        if(y.kategorie!=="boerse"||!y.mfx){delete y.mfx;delete y.mfxZeit;}
+        y.coin="";y.menge="";
+        if(y.kategorie!=="boerse"||!y.mfx){delete y.mfx;delete y.mfxZeit;y.einstand="";}
         if(y.mfx)setTimeout(()=>mfxHole(true),50);
       }
       y.aktualisiert=today();
