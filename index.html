@@ -477,7 +477,7 @@ function viewVermoegen(){
   const kat=vermoegenNachKat(); const total=Object.values(kat).reduce((a,b)=>a+b,0);
   const hatLive=S.vermoegen.some(istLive); const lz=letzteKursZeit();
   let h=head("Stand aller Konten","Vermögen",'<button class="iconbtn primary" data-act="addVerm" aria-label="Konto hinzufügen">'+ICON.plus+'</button>');
-  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="zs">'+zeile('<span class="dot" style="background:'+KAT_FARBE.fluessig+'"></span>Flüssig',kat.fluessig)+zeile('<span class="dot" style="background:'+KAT_FARBE.notgroschen+'"></span>Notgroschen',kat.notgroschen)+zeile('<span class="dot" style="background:#9AA1AE"></span>Aktueller Wert am Markt',total-kat.fluessig-kat.notgroschen)+'</div>';
+  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div>';
   if(hatLive){
     h+='<div class="hr"></div><div class="row"><div class="sub">'+(kursLaedt?"Kurse werden geladen …":kursFehler?'<span class="neg">Offline</span> · letzter Stand '+zeitText(lz):"Live-Kurse · "+zeitText(lz))+'</div><button class="link" style="padding:0 0 0 10px" data-act="kurse">Aktualisieren</button></div>';
   }
