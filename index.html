@@ -555,7 +555,8 @@ function viewVermoegen(){
       }else{
         sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
       }
-      const ein=num(v.einstand);
+      const ein=istLive(v)&&num(v.einstandStk)>0?num(v.einstandStk)*num(v.menge):num(v.einstand);
+      if(istLive(v)&&num(v.einstandStk)>0)sub+=" · Einstand CHF "+kursText(v.einstandStk);
       if(ein>0&&(istLive(v)||v.mfx)){const diff=wert(v)-ein,p=diff/ein*100;
         extra='<div class="s" style="text-align:right;font-weight:700;white-space:nowrap;'+(diff<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+sgnC(diff)+' · '+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
       h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)||(v.mfx&&v.mfxZeit)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
@@ -792,10 +793,12 @@ function vermFelder(v){
   if(v.kategorie==="krypto")f.push(
     {key:"coin",label:"Coin (z.B. BTC, ETH, SOL)",type:"text",placeholder:"BTC"},
     {key:"menge",label:"Menge (z.B. 0.2)",type:"number",placeholder:"0.2"},
-    {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"});
+    {key:"einstandStk",label:"Einstandspreis pro Coin in CHF (wie in Ledger)",type:"number",placeholder:"z.B. 45000"},
+    {key:"einstand",label:"oder Kaufpreis total in CHF (nur ohne Einstandspreis)",type:"number"});
   else if(v.kategorie==="gold")f.push(
     {key:"menge",label:"Menge XAUT (1 XAUT = 1 Unze Gold)",type:"number",placeholder:"0.99"},
-    {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"});
+    {key:"einstandStk",label:"Einstandspreis pro Unze in CHF",type:"number",placeholder:"z.B. 3500"},
+    {key:"einstand",label:"oder Kaufpreis total in CHF (nur ohne Einstandspreis)",type:"number"});
   else if(v.kategorie==="boerse"&&(mfxKonten.length||v.mfx)){
     const opts=[["","Nein, von Hand"]].concat(mfxKonten.map(a=>[a.id,a.name]));
     if(v.mfx&&!mfxKonten.some(a=>a.id===String(v.mfx)))opts.push([String(v.mfx),"Verknüpftes Konto"]);
@@ -820,7 +823,7 @@ function formVermoegen(x){
         y.coin="XAUT";
         if(!(num(y.menge)>0)){toast("Bitte Menge XAUT eingeben");return false;}
       }else{
-        y.coin="";y.menge="";
+        y.coin="";y.menge="";y.einstandStk="";
         if(y.kategorie!=="boerse"||!y.mfx){delete y.mfx;delete y.mfxZeit;y.einstand="";}
         if(y.mfx)setTimeout(()=>mfxHole(true),50);
       }
