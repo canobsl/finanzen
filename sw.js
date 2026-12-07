@@ -1,7 +1,7 @@
-// Offline-Speicher für die Finanzen-App.
+// Offline-Speicher für die LIDA-App.
 // Holt die App wenn möglich frisch aus dem Internet (für Updates),
 // sonst aus dem Speicher auf dem Handy. Deine Daten berührt diese Datei nicht.
-const CACHE = "finanzen-v1";
+const CACHE = "lida-v2";
 const FILES = ["./", "./index.html", "./icon.png"];
 
 self.addEventListener("install", (e) => {

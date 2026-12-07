@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Finanzen">
-<meta name="theme-color" content="#0F0F10">
-<title>Finanzen</title>
+<meta name="apple-mobile-web-app-title" content="LIDA">
+<meta name="theme-color" content="#07080B">
+<title>LIDA</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
 :root{
-  --bg:#0F0F10; --card:#1A1A1C; --card2:#222226; --line:#2A2A2E;
-  --text:#F5F5F4; --muted:#A1A1AA; --gold:#E0B43A; --gold2:#F0C85A;
-  --green:#4ADE80; --red:#F87171; --violet:#8B7CF6; --blue:#60A5FA; --grey:#52525B;
+  --bg:#07080B; --card:#14161B; --card2:#1C1F26; --line:#262A33;
+  --text:#F2F4F7; --muted:#9AA1AE; --gold:#4D9BFF; --gold2:#A8D4FF; --dim:#12243F;
+  --green:#4ADE80; --red:#F87171; --violet:#8B7CF6; --blue:#2DD4BF; --grey:#52525B;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -44,7 +44,7 @@ h2{font-size:15px;font-weight:600;margin:22px 0 10px}
 .mini{background:var(--card);border-radius:18px;padding:14px 16px;border:none;text-align:left;width:100%}
 .mini .v{font-size:18px;font-weight:700;margin-top:4px}
 .iconbtn{width:44px;height:44px;border-radius:22px;border:none;background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center;flex:none}
-.iconbtn.primary{background:var(--gold);color:#0F0F10}
+.iconbtn.primary{background:var(--gold);color:#07080B}
 .list{background:var(--card);border-radius:18px;padding:2px 16px;margin-bottom:12px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;min-height:52px}
 .item:last-child{border-bottom:none}
@@ -53,7 +53,7 @@ h2{font-size:15px;font-weight:600;margin:22px 0 10px}
 .item .a{font-weight:600;font-size:14px;white-space:nowrap}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
 .chip{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;white-space:nowrap}
-.chip.on{background:var(--gold);border-color:var(--gold);color:#0F0F10;font-weight:600}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#07080B;font-weight:600}
 .quick{height:66px;border-radius:16px;border:none;background:var(--card);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;height:130px;margin-top:14px}
 .col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px}
@@ -61,12 +61,12 @@ h2{font-size:15px;font-weight:600;margin:22px 0 10px}
 .months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;text-align:center;font-size:10px;color:var(--muted);margin-top:6px}
 .empty{color:var(--muted);font-size:14px;padding:14px 0}
 .link{background:none;border:none;color:var(--gold);font-size:14px;font-weight:600;padding:8px 0;min-height:44px}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(20,20,22,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:10}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,14,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:10}
 nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;min-height:50px}
 nav button.on{color:var(--gold)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#18181B;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow-y:auto}
+.sheet{background:#111318;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:90vh;overflow-y:auto}
 .sheet h3{margin:0 0 14px;font-size:18px}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:13px;color:var(--muted)}
@@ -74,12 +74,12 @@ nav button.on{color:var(--gold)}
 .field input:focus,.field select:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-width:70px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13px;color:var(--muted)}
-.seg button.on{background:var(--gold);color:#0F0F10;border-color:var(--gold);font-weight:600}
+.seg button.on{background:var(--gold);color:#07080B;border-color:var(--gold);font-weight:600}
 .btns{display:flex;gap:10px;margin-top:8px}
 .btn{flex:1;height:50px;border-radius:14px;border:none;background:var(--card2);font-weight:600;font-size:15px}
-.btn.primary{background:var(--gold);color:#0F0F10}
+.btn.primary{background:var(--gold);color:#07080B}
 .btn.danger{background:transparent;color:var(--red);border:1px solid #4a2626;flex:0 0 auto;padding:0 16px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:#27272A;color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:#22252D;color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
 .status{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
 .fixrow{display:grid;grid-template-columns:1fr 110px 44px;gap:8px;margin-bottom:8px}
 .fixrow input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;width:100%}
@@ -87,6 +87,36 @@ nav button.on{color:var(--gold)}
 .ziel-ok{background:rgba(74,222,128,.09);box-shadow:0 0 0 1.5px var(--green),0 0 22px rgba(74,222,128,.35);animation:glow 2.6s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 1.5px var(--green),0 0 14px rgba(74,222,128,.25)}50%{box-shadow:0 0 0 1.5px var(--green),0 0 30px rgba(74,222,128,.5)}}
 @media (prefers-reduced-motion:reduce){.ziel-ok{animation:none}}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{position:relative;width:40px;height:40px;overflow:hidden;border-radius:10px;background:#000;flex:none}
+.logo img{position:absolute;width:80px;height:80px;left:-20px;top:-12px}
+.lida{font-size:19px;font-weight:700;letter-spacing:3px}
+.ex{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.ex .info{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:none;text-align:left;padding:0;min-height:64px}
+.pic{flex:none;width:64px;height:64px;border-radius:14px;background:var(--dim);color:var(--gold2);display:flex;align-items:center;justify-content:center}
+.ex.done .pic{opacity:.55}
+.ex.done .nm{text-decoration:line-through;color:var(--muted)}
+.tick{flex:none;width:44px;height:44px;border-radius:22px;border:2px solid #3A3F4A;background:transparent;color:transparent;display:flex;align-items:center;justify-content:center}
+.tick.on{background:var(--gold);border-color:var(--gold);color:#07080B}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center;font-size:12px;color:var(--muted)}
+.week span{padding:6px 0;border-radius:10px}
+.week .full{background:var(--dim);color:var(--gold2);font-weight:600}
+.week .half{color:var(--gold2)}
+.week .heute{outline:1.5px solid var(--gold)}
+.glas{display:flex;justify-content:space-between;margin-top:10px}
+.glas button{width:38px;height:46px;border:none;background:none;padding:0;color:#4A505C}
+.glas button.on{color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
+.cal .wd{font-size:12px;color:var(--muted)}
+.cal .d{height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;border:none;background:none;color:var(--text);padding:0}
+.cal .d.fut{color:#5A6170}
+.cal .d.ok{background:var(--dim);color:#CFE6FF;font-weight:600}
+.cal .d.r{background:rgba(248,113,113,.12);color:var(--red)}
+.cal .d.heute{outline:2px solid var(--gold);outline-offset:-2px}
+.serie{font-size:72px;font-weight:800;line-height:1;color:var(--gold2);text-align:center;margin-top:6px}
+.bigbtn{width:100%;min-height:56px;border-radius:18px;border:none;font-size:17px;font-weight:700;background:var(--gold);color:#07080B;margin-bottom:12px}
+.bigbtn.done{background:var(--dim);color:#CFE6FF;border:1px solid var(--gold)}
 .check{width:24px;height:24px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 </style>
 </head>
@@ -105,7 +135,7 @@ const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov"
 const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const TYPEN={job:"Lohn (Job)",haare:"Haare schneiden",trading:"Trading",sonstiges:"Business",gesamt:"Monatstotal"};
 const KATS={fluessig:"Flüssig",krypto:"Krypto",gold:"Gold",boerse:"Börse & Broker"};
-const KAT_FARBE={fluessig:"var(--gold)",krypto:"var(--violet)",gold:"#FB923C",boerse:"var(--blue)"};
+const KAT_FARBE={fluessig:"var(--gold)",krypto:"var(--violet)",gold:"#E0B43A",boerse:"var(--blue)"};
 const nf=new Intl.NumberFormat("de-CH",{maximumFractionDigits:0});
 const nf2=new Intl.NumberFormat("de-CH",{maximumFractionDigits:2});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -125,6 +155,12 @@ const ICON={
   chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   wallet:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
   trend:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+  dumbbell:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>',
+  apple:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-3-2-8-1-8 5 0 5 3 9 5 9 1.5 0 2-.7 3-.7s1.5.7 3 .7c2 0 5-4 5-9 0-6-5-7-8-5z"/><path d="M12 7c0-2 1-4 3-4"/></svg>',
+  shield:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg>',
+  tick:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>',
+  links:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  rechts:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   scissors:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
@@ -134,9 +170,18 @@ const ICON={
 
 /* ---------- Daten ---------- */
 const LEER={v:1,settings:{lohn:4932,usdChf:0.81,tradingLimit:200,sparzielName:"Notgroschen",sparziel:5000,haarPreis:0},
-  fixkosten:[],einnahmen:[],vermoegen:[],trading:[],rechnungen:[]};
+  fixkosten:[],einnahmen:[],vermoegen:[],trading:[],rechnungen:[],
+  fitness:{name:"Ganzkörper",plan:[
+    {id:"u1",name:"Liegestütze",wdh:"3 × 12",pause:"60 s",bild:"liegestuetz"},
+    {id:"u2",name:"Kniebeugen",wdh:"3 × 15",pause:"60 s",bild:"kniebeuge"},
+    {id:"u3",name:"Plank",wdh:"3 × 45 Sek.",pause:"45 s",bild:"plank"},
+    {id:"u4",name:"Ausfallschritte",wdh:"3 × 10 pro Bein",pause:"60 s",bild:"ausfall"}],log:{}},
+  ernaehrung:{ziel:{kcal:2400,protein:150,wasser:8},tage:{}},
+  nofap:{tage:{}}};
 let S=null;           // aktueller Datenstand
 let tab="uebersicht";
+let bereich="finanzen"; try{bereich=localStorage.getItem("lida-bereich")||"finanzen";}catch(e){}
+let nfMonat=null;
 let jahr=null;
 const KEY="finanzen-daten";
 
@@ -145,6 +190,16 @@ function normalize(d){
   o.settings=Object.assign(clone(LEER.settings),(d&&d.settings)||{});
   ["fixkosten","einnahmen","vermoegen","trading","rechnungen"].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[];});
   if(!o.kurse||typeof o.kurse!=="object"||Array.isArray(o.kurse))o.kurse={};
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  if(!obj(o.fitness))o.fitness=clone(LEER.fitness);
+  if(!Array.isArray(o.fitness.plan))o.fitness.plan=clone(LEER.fitness.plan);
+  if(!obj(o.fitness.log))o.fitness.log={};
+  if(!o.fitness.name)o.fitness.name="Ganzkörper";
+  if(!obj(o.ernaehrung))o.ernaehrung=clone(LEER.ernaehrung);
+  o.ernaehrung.ziel=Object.assign(clone(LEER.ernaehrung.ziel),obj(o.ernaehrung.ziel)?o.ernaehrung.ziel:{});
+  if(!obj(o.ernaehrung.tage))o.ernaehrung.tage={};
+  if(!obj(o.nofap))o.nofap={tage:{}};
+  if(!obj(o.nofap.tage))o.nofap.tage={};
   return o;
 }
 
@@ -164,7 +219,7 @@ function start(){
 }
 
 /* ---------- Backup ---------- */
-function backupName(){return "finanzen-backup-"+today()+".json";}
+function backupName(){return "lida-backup-"+today()+".json";}
 async function exportBackup(){
   const text=JSON.stringify(S,null,1);
   const file=new File([text],backupName(),{type:"application/json"});
@@ -265,7 +320,7 @@ function zeitText(ms){if(!ms)return "";const d=new Date(ms);const heute=today()=
   const hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   return heute?hm+" Uhr":d.getDate()+". "+MONATE[d.getMonth()]+" "+hm;}
 function letzteKursZeit(){let m=0;S.vermoegen.filter(istLive).forEach(v=>{const k=kursVon(v);if(k&&k.zeit>m)m=k.zeit;});return m;}
-setInterval(()=>{if(document.visibilityState==="visible"&&S&&(tab==="vermoegen"||tab==="uebersicht"))fetchKurse(false);},120000);
+setInterval(()=>{if(document.visibilityState==="visible"&&S&&bereich==="finanzen"&&(tab==="vermoegen"||tab==="uebersicht"))fetchKurse(false);},120000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S)fetchKurse(false);});
 window.addEventListener("online",()=>{if(S)fetchKurse(true);});
 
@@ -274,16 +329,25 @@ function render(){
   renderNav();
   const app=document.getElementById("app");
   if(!S){app.innerHTML='<div class="status" style="margin-top:40vh">Lädt…</div>';return;}
-  let h="";
-  if(tab==="uebersicht")h=viewUebersicht();
-  else if(tab==="einnahmen")h=viewEinnahmen();
-  else if(tab==="vermoegen")h=viewVermoegen();
-  else h=viewTrading();
+  const titel={finanzen:"Finanzen",fitness:"Fitness",ernaehrung:"Ernährung",nofap:"No-Fap"};
+  if(!(bereich in titel))bereich="finanzen";
+  let h='<div class="top"><div class="brand"><span class="logo"><img src="icon.png" alt="LIDA Logo"></span><div><div class="lida">LIDA</div><div class="sub">'+titel[bereich]+'</div></div></div><button class="iconbtn" data-act="settings" aria-label="Einstellungen und Backup">'+ICON.gear+'</button></div>';
+  if(bereich==="finanzen"){
+    const t=[["uebersicht","Übersicht"],["einnahmen","Einnahmen"],["vermoegen","Vermögen"],["trading","Trading"]];
+    h+='<div class="chips" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible">'+t.map(([k,l])=>'<button style="padding:0 4px" class="chip'+(tab===k?" on":"")+'" data-act="tab" data-k="'+k+'"'+(tab===k?' aria-current="page"':'')+'>'+l+'</button>').join("")+'</div>';
+    if(tab==="uebersicht")h+=viewUebersicht();
+    else if(tab==="einnahmen")h+=viewEinnahmen();
+    else if(tab==="vermoegen")h+=viewVermoegen();
+    else h+=viewTrading();
+  }
+  else if(bereich==="fitness")h+=viewFitness();
+  else if(bereich==="ernaehrung")h+=viewErnaehrung();
+  else h+=viewNofap();
   app.innerHTML=h;
 }
 function renderNav(){
-  const t=[["uebersicht","Übersicht",ICON.home],["einnahmen","Einnahmen",ICON.chart],["vermoegen","Vermögen",ICON.wallet],["trading","Trading",ICON.trend]];
-  document.getElementById("nav").innerHTML=t.map(([k,l,i])=>'<button data-act="tab" data-k="'+k+'" class="'+(tab===k?"on":"")+'"'+(tab===k?' aria-current="page"':'')+'>'+i+l+'</button>').join("");
+  const t=[["finanzen","Finanzen",ICON.chart],["fitness","Fitness",ICON.dumbbell],["ernaehrung","Ernährung",ICON.apple],["nofap","No-Fap",ICON.shield]];
+  document.getElementById("nav").innerHTML=t.map(([k,l,i])=>'<button data-act="bereich" data-k="'+k+'" class="'+(bereich===k?"on":"")+'"'+(bereich===k?' aria-current="page"':'')+'>'+i+l+'</button>').join("");
 }
 function head(sub,title,btns){return '<div class="head"><div><div class="sub">'+sub+'</div><h1>'+title+'</h1></div><div style="display:flex;gap:8px">'+(btns||"")+'</div></div>';}
 
@@ -296,7 +360,7 @@ function viewUebersicht(){
   const ziel=num(S.settings.sparziel); const stand=sparStand(); const pz=ziel>0?Math.min(100,stand/ziel*100):0; const ok=ziel>0&&stand>=ziel; const sk=sparKonto();
   const tr=tradingSummen();
   let h=head(MONATE_LANG[d.getMonth()]+" "+d.getFullYear(),"Übersicht",
-    '<button class="iconbtn" data-act="settings" aria-label="Einstellungen">'+ICON.gear+'</button><button class="iconbtn primary" data-act="add" aria-label="Neuer Eintrag">'+ICON.plus+'</button>');
+    '<button class="iconbtn primary" data-act="add" aria-label="Neuer Eintrag">'+ICON.plus+'</button>');
   if(istLeer()){
     h+='<div class="card" style="border:1px solid var(--gold)"><div class="b">Noch keine Daten</div><div class="sub" style="margin-top:6px">Importiere deine Datei <b>meine-daten.json</b>, dann ist alles drin.</div><button class="btn primary" style="width:100%;margin-top:12px" data-act="import">Daten importieren</button></div>';
   }else{
@@ -434,6 +498,145 @@ function viewTrading(){
   });
   if(!S.trading.length)h+='<div class="empty">Noch keine Einträge.</div>';
   h+='</div>';
+  return h;
+}
+
+/* ---------- LIDA: Fitness, Ernährung, No-Fap ---------- */
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addTage(k,n){const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return iso(d);}
+const WT=["Mo","Di","Mi","Do","Fr","Sa","So"];
+
+// Bilder der Übungen (einfache Strichfiguren)
+const BILDER={
+  liegestuetz:["Liegestütz",'<circle cx="13" cy="27" r="4.5"/><path d="M18 30 L52 40 L55 46"/><path d="M24 32 L24 46"/><path d="M6 48 H58" stroke-width="1.5" opacity=".5"/>'],
+  kniebeuge:["Kniebeuge",'<circle cx="30" cy="11" r="4.5"/><path d="M30 16 L25 32 L40 34 L38 48"/><path d="M28 21 L45 23"/><path d="M6 50 H58" stroke-width="1.5" opacity=".5"/>'],
+  plank:["Plank",'<circle cx="13" cy="29" r="4.5"/><path d="M18 32 L54 39 L56 44"/><path d="M20 34 L20 44 L30 44"/><path d="M6 46 H58" stroke-width="1.5" opacity=".5"/>'],
+  ausfall:["Ausfallschritt",'<circle cx="32" cy="9" r="4.5"/><path d="M32 14 L32 31"/><path d="M32 31 L44 38 L44 51"/><path d="M32 31 L23 44 L13 50"/><path d="M32 19 L32 28"/><path d="M6 52 H58" stroke-width="1.5" opacity=".5"/>'],
+  klimmzug:["Klimmzug",'<path d="M8 8 H56" stroke-width="2"/><path d="M22 8 L28 22 M42 8 L36 22"/><circle cx="32" cy="20" r="4.5"/><path d="M32 25 L32 42 M32 42 L28 56 M32 42 L36 56"/>'],
+  crunch:["Crunch",'<circle cx="16" cy="33" r="4.5"/><path d="M20 37 L32 46 L42 34 L52 46"/><path d="M19 32 L26 28"/><path d="M6 48 H58" stroke-width="1.5" opacity=".5"/>'],
+  hantel:["Hantel",'<path d="M14 24 V40 M8 28 V36 M50 24 V40 M56 28 V36 M14 32 H50"/>']
+};
+function bild(k){const b=BILDER[k]||BILDER.hantel;return '<svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+b[1]+'</svg>';}
+function fitHeute(){const l=S.fitness.log[today()];return Array.isArray(l)?l:[];}
+
+function viewFitness(){
+  const F=S.fitness, plan=F.plan, erl=fitHeute();
+  const n=plan.filter(u=>erl.includes(u.id)).length; const p=plan.length?n/plan.length*100:0;
+  const d=new Date(); const mo=new Date(d); mo.setDate(d.getDate()-((d.getDay()+6)%7));
+  let wk="";
+  WT.forEach((l,i)=>{const x=new Date(mo);x.setDate(mo.getDate()+i);const k=iso(x);
+    const z=(Array.isArray(F.log[k])?F.log[k]:[]).filter(id=>plan.some(u=>u.id===id)).length;
+    let c=z&&z>=plan.length?"full":z?"half":"";if(k===today())c+=" heute";wk+='<span class="'+c+'">'+l+'</span>';});
+  let h=head("Trainingsplan","Heute: "+esc(F.name),'<button class="iconbtn primary" data-act="fitAdd" aria-label="Übung hinzufügen">'+ICON.plus+'</button>');
+  h+='<div class="card"><div class="row"><span class="b">'+(plan.length&&n>=plan.length?"Training erledigt. Stark!":"Fortschritt heute")+'</span><span class="gold b">'+n+' von '+plan.length+'</span></div><div class="bar"><div style="width:'+p.toFixed(0)+'%"></div></div><div class="week" aria-label="Diese Woche">'+wk+'</div></div>';
+  plan.forEach(u=>{const on=erl.includes(u.id);
+    h+='<div class="ex'+(on?" done":"")+'"><button class="info" data-act="fitEdit" data-id="'+esc(u.id)+'"><span class="pic">'+bild(u.bild)+'</span><span style="min-width:0"><span class="nm" style="display:block;font-size:16px;font-weight:600">'+esc(u.name)+'</span><span class="sub" style="display:block;margin-top:2px">'+esc(u.wdh)+(u.pause?' · '+esc(u.pause)+' Pause':'')+'</span></span></button>'+
+      '<button class="tick'+(on?" on":"")+'" data-act="fitCheck" data-id="'+esc(u.id)+'" aria-pressed="'+on+'" aria-label="'+esc(u.name)+' erledigt">'+ICON.tick+'</button></div>';});
+  if(!plan.length)h+='<div class="empty">Noch keine Übungen. Tippe auf +.</div>';
+  h+='<button class="link" data-act="fitName">Plan umbenennen</button>';
+  h+='<div class="status">Häkchen setzen, wenn eine Übung fertig ist. Jeden Tag startet die Liste neu. Übung antippen zum Ändern.</div>';
+  return h;
+}
+function formUebung(x){
+  const neu=!x; const v=x?clone(x):{id:uid(),name:"",wdh:"3 × 10",pause:"60 s",bild:"hantel"};
+  openSheet({title:neu?"Übung hinzufügen":v.name,values:v,fields:[
+    {key:"name",label:"Übung",type:"text",placeholder:"z.B. Liegestütze"},
+    {key:"wdh",label:"Wiederholungen",type:"text",placeholder:"z.B. 3 × 12"},
+    {key:"pause",label:"Pause (optional)",type:"text",placeholder:"z.B. 60 s"},
+    {key:"bild",label:"Bild",type:"seg",options:Object.keys(BILDER).map(k=>[k,BILDER[k][0]])}],
+    onSave:y=>{if(!y.name){toast("Bitte Namen eingeben");return false;}
+      const i=S.fitness.plan.findIndex(z=>z.id===y.id);if(i>=0)S.fitness.plan[i]=y;else S.fitness.plan.push(y);},
+    onDelete:neu?null:()=>{S.fitness.plan=S.fitness.plan.filter(z=>z.id!==v.id);}});
+}
+function formPlanName(){
+  openSheet({title:"Plan umbenennen",values:{name:S.fitness.name},fields:[{key:"name",label:"Name des Plans",type:"text",placeholder:"z.B. Push-Tag"}],
+    onSave:y=>{S.fitness.name=y.name||"Training";}});
+}
+function fitToggle(id){
+  const k=today(); const l=fitHeute().slice(); const i=l.indexOf(id);
+  if(i>=0)l.splice(i,1);else l.push(id);
+  if(l.length)S.fitness.log[k]=l;else delete S.fitness.log[k];
+  save(); render();
+  const plan=S.fitness.plan; if(i<0&&plan.length&&plan.every(u=>l.includes(u.id)))toast("Training erledigt. Stark!");
+}
+
+// Ernährung
+const ARTEN={fruehstueck:"Frühstück",mittag:"Mittag",abend:"Abend",snack:"Snack"};
+function ernTag(k){const T=S.ernaehrung.tage;if(!T[k]||typeof T[k]!=="object")T[k]={wasser:0,essen:[]};if(!Array.isArray(T[k].essen))T[k].essen=[];return T[k];}
+function ernLesen(k){const t=S.ernaehrung.tage[k];return {wasser:num(t&&t.wasser),essen:t&&Array.isArray(t.essen)?t.essen:[]};}
+let ernZuletzt=[];
+function viewErnaehrung(){
+  const Z=S.ernaehrung.ziel, t=ernLesen(today());
+  const kcal=t.essen.reduce((a,e)=>a+num(e.kcal),0), prot=t.essen.reduce((a,e)=>a+num(e.protein),0);
+  const zk=num(Z.kcal), zp=num(Z.protein), zw=Math.max(1,Math.min(12,Math.round(num(Z.wasser))||8));
+  const pk=zk>0?Math.min(100,kcal/zk*100):0, pp=zp>0?Math.min(100,prot/zp*100):0;
+  let h=head("Heute, "+fmtDate(today()),"Ernährung",'<button class="iconbtn primary" data-act="ernAdd" aria-label="Mahlzeit eintragen">'+ICON.plus+'</button>');
+  h+='<div class="grid2" style="margin-bottom:12px"><div class="mini"><div class="sub">Kalorien</div><div class="v">'+nf.format(kcal)+'</div><div class="sub">von '+nf.format(zk)+' kcal</div><div class="bar"><div style="width:'+pk.toFixed(0)+'%'+(kcal>zk&&zk>0?";background:var(--red)":"")+'"></div></div></div>'+
+    '<div class="mini"><div class="sub">Protein</div><div class="v">'+nf.format(prot)+' g</div><div class="sub">von '+nf.format(zp)+' g</div><div class="bar"><div style="width:'+pp.toFixed(0)+'%;background:var(--gold2)"></div></div></div></div>';
+  h+='<div class="card"><div class="row"><span class="b">Wasser</span><span class="sub">'+t.wasser+' von '+zw+' Gläsern</span></div><div class="glas">';
+  for(let i=1;i<=zw;i++)h+='<button class="'+(i<=t.wasser?"on":"")+'" data-act="wasser" data-k="'+i+'" aria-label="Glas '+i+'"><svg width="26" height="34" viewBox="0 0 28 36" aria-hidden="true"><path d="M3 3 H25 L22 33 H6 Z" fill="'+(i<=t.wasser?"#1E3F6E":"none")+'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>';
+  h+='</div></div>';
+  h+='<h2>Mahlzeiten heute</h2><div class="list">';
+  const sortiert=t.essen.slice().sort((a,b)=>Object.keys(ARTEN).indexOf(a.art)-Object.keys(ARTEN).indexOf(b.art));
+  sortiert.forEach(e=>{h+='<button class="item" data-act="ernEdit" data-id="'+esc(e.id)+'"><div style="min-width:0"><div class="t">'+esc(ARTEN[e.art]||"Essen")+' · '+esc(e.name)+'</div><div class="s">'+(num(e.protein)?nf.format(num(e.protein))+' g Protein':'')+'</div></div><div class="a">'+nf.format(num(e.kcal))+' kcal</div></button>';});
+  if(!t.essen.length)h+='<div class="empty">Noch nichts eingetragen.</div>';
+  h+='</div><button class="link" data-act="ernAdd">+ Mahlzeit eintragen</button>';
+  // Zuletzt gegessen: schnell nochmals eintragen
+  const seen={}; ernZuletzt=[];
+  Object.keys(S.ernaehrung.tage).sort().reverse().forEach(k=>{ernLesen(k).essen.slice().reverse().forEach(e=>{const n=String(e.name||"").toLowerCase();if(n&&!seen[n]&&ernZuletzt.length<6){seen[n]=1;ernZuletzt.push(e);}});});
+  if(ernZuletzt.length){h+='<h2>Schnell nochmals</h2><div class="chips" style="flex-wrap:wrap">'+ernZuletzt.map((e,i)=>'<button class="chip" data-act="ernQuick" data-k="'+i+'">+ '+esc(e.name)+'</button>').join("")+'</div>';}
+  h+='<div class="card"><div class="b" style="font-size:14px">Vorschlag</div><div class="sub" style="margin-top:6px;line-height:1.45">Halte es einfach: zähle nur Kalorien, Protein und Wasser. Faustregel Protein: etwa 1.6 bis 2 g pro kg Körpergewicht. Ein Glas = 2.5 dl.</div><button class="link" data-act="ernZiel">Ziele anpassen</button></div>';
+  return h;
+}
+function formEssen(x,vorlage){
+  const neu=!x; const v=x?clone(x):{id:uid(),art:standardArt(),name:"",kcal:"",protein:""};
+  if(vorlage){v.name=vorlage.name;v.kcal=vorlage.kcal;v.protein=vorlage.protein;}
+  openSheet({title:neu?"Mahlzeit eintragen":"Mahlzeit bearbeiten",values:v,fields:[
+    {key:"art",label:"Wann",type:"seg",options:Object.entries(ARTEN)},
+    {key:"name",label:"Was",type:"text",placeholder:"z.B. Poulet, Reis, Gemüse"},
+    {key:"kcal",label:"Kalorien (kcal, ungefähr)",type:"number",placeholder:"z.B. 650"},
+    {key:"protein",label:"Protein in g (optional)",type:"number",placeholder:"z.B. 40"}],
+    onSave:y=>{if(!y.name){toast("Bitte eintragen, was du gegessen hast");return false;}
+      const t=ernTag(today());const i=t.essen.findIndex(z=>z.id===y.id);if(i>=0)t.essen[i]=y;else t.essen.push(y);},
+    onDelete:neu?null:()=>{const t=ernTag(today());t.essen=t.essen.filter(z=>z.id!==v.id);}});
+}
+function standardArt(){const h=new Date().getHours();return h<10?"fruehstueck":h<14?"mittag":h<17?"snack":"abend";}
+function formZiele(){
+  const Z=S.ernaehrung.ziel;
+  openSheet({title:"Ernährungs-Ziele",values:{kcal:Z.kcal,protein:Z.protein,wasser:Z.wasser},fields:[
+    {key:"kcal",label:"Kalorien pro Tag",type:"number"},
+    {key:"protein",label:"Protein pro Tag (g)",type:"number"},
+    {key:"wasser",label:"Wasser (Gläser à 2.5 dl, max. 12)",type:"number"}],
+    onSave:y=>{S.ernaehrung.ziel={kcal:y.kcal||2400,protein:y.protein||150,wasser:Math.max(1,Math.min(12,Math.round(y.wasser)||8))};}});
+}
+
+// No-Fap
+const STUFEN=[3,7,14,30,60,90,180,365];
+function nfStatus(k){return S.nofap.tage[k]||"";}
+function nfSerie(){let k=today();if(nfStatus(k)!=="ok")k=addTage(k,-1);let n=0;while(nfStatus(k)==="ok"){n++;k=addTage(k,-1);}return n;}
+function nfRekord(){const ks=Object.keys(S.nofap.tage).filter(k=>nfStatus(k)==="ok").sort();let best=0,cur=0,prev=null;
+  ks.forEach(k=>{cur=(prev&&addTage(prev,1)===k)?cur+1:1;best=Math.max(best,cur);prev=k;});return best;}
+function nfSetzen(k,wert){if(wert)S.nofap.tage[k]=wert;else delete S.nofap.tage[k];save();render();}
+function viewNofap(){
+  const serie=nfSerie(), rekord=nfRekord(), heute=nfStatus(today());
+  const ziel=STUFEN.find(x=>x>serie)||(Math.floor(serie/100)+1)*100; const p=Math.min(100,serie/ziel*100);
+  let h=head("Tag für Tag","No-Fap","");
+  h+='<div class="card" style="text-align:center"><div class="sub">Aktuelle Serie</div><div class="serie">'+serie+'</div><div style="font-size:15px;margin-top:4px">'+(serie===1?"Tag":"Tage")+' am Stück</div>'+
+    '<div class="row sub" style="margin-top:14px"><span>Nächstes Ziel: '+ziel+' Tage</span><span>Rekord: '+rekord+'</span></div><div class="bar"><div style="width:'+p.toFixed(0)+'%"></div></div></div>';
+  h+='<button class="bigbtn'+(heute==="ok"?" done":"")+'" data-act="nfHeute">'+(heute==="ok"?"Heute geschafft ✓":"Heute geschafft? Abhaken")+'</button>';
+  h+='<div style="text-align:center;margin:-6px 0 8px"><button class="link" style="color:var(--muted)" data-act="nfRueckfall">'+(heute==="r"?"Rückfall heute entfernen":"Rückfall heute eintragen")+'</button></div>';
+  // Kalender
+  const m=nfMonat||curYM(); const y=Number(m.slice(0,4)), mi=Number(m.slice(5,7))-1;
+  const erster=new Date(y,mi,1), tage=new Date(y,mi+1,0).getDate(), leer=(erster.getDay()+6)%7, istJetzt=m===curYM();
+  h+='<div class="card"><div class="row"><button class="iconbtn" data-act="nfMon" data-k="-1" aria-label="Vormonat">'+ICON.links+'</button><span class="b">'+MONATE_LANG[mi]+' '+y+'</span><button class="iconbtn" data-act="nfMon" data-k="1" aria-label="Nächster Monat"'+(istJetzt?' disabled style="opacity:.3"':'')+'>'+ICON.rechts+'</button></div><div class="cal">';
+  WT.forEach(w=>{h+='<span class="wd">'+w+'</span>';});
+  for(let i=0;i<leer;i++)h+='<span></span>';
+  const t0=today(); let okMonat=0;
+  for(let dd=1;dd<=tage;dd++){const k=m+"-"+String(dd).padStart(2,"0");const st=nfStatus(k);if(st==="ok")okMonat++;
+    if(k>t0)h+='<span class="d fut">'+dd+'</span>';
+    else h+='<button class="d'+(st?" "+st:"")+(k===t0?" heute":"")+'" data-act="nfTag" data-k="'+k+'" aria-label="'+dd+'. '+MONATE_LANG[mi]+(st==="ok"?", geschafft":st==="r"?", Rückfall":"")+'">'+dd+'</button>';}
+  h+='</div><div class="legend"><span><span class="dot" style="background:var(--gold)"></span>geschafft ('+okMonat+')</span><span><span class="dot" style="background:var(--red)"></span>Rückfall</span></div></div>';
+  h+='<div class="status">Vergangenen Tag antippen: geschafft, dann Rückfall, dann leer. Rückfall? Einfach eintragen, die Serie startet neu, der Kalender bleibt.</div>';
   return h;
 }
 
@@ -607,6 +810,20 @@ document.addEventListener("click",ev=>{
   if(a==="sheetBg"){if(ev.target===b)closeSheet();return;}
   if(!S&&a!=="tab")return;
   switch(a){
+    case "bereich": bereich=k; try{localStorage.setItem("lida-bereich",k);}catch(e){} render(); window.scrollTo(0,0); if(k==="finanzen")fetchKurse(false); break;
+    case "fitCheck": fitToggle(id); break;
+    case "fitAdd": formUebung(null); break;
+    case "fitEdit": formUebung(S.fitness.plan.find(u=>u.id===id)); break;
+    case "fitName": formPlanName(); break;
+    case "wasser": {const t=ernTag(today());const n=Number(k);t.wasser=t.wasser===n?n-1:n;save();render();} break;
+    case "ernAdd": formEssen(null); break;
+    case "ernEdit": formEssen(ernLesen(today()).essen.find(e=>e.id===id)); break;
+    case "ernQuick": {const e=ernZuletzt[Number(k)];if(e){ernTag(today()).essen.push({id:uid(),art:standardArt(),name:e.name,kcal:e.kcal,protein:e.protein});save();render();toast("Eingetragen");}} break;
+    case "ernZiel": formZiele(); break;
+    case "nfHeute": nfSetzen(today(),nfStatus(today())==="ok"?"":"ok"); if(nfStatus(today())==="ok")toast("Stark. Tag "+nfSerie()+"!"); break;
+    case "nfRueckfall": nfSetzen(today(),nfStatus(today())==="r"?"":"r"); break;
+    case "nfTag": {const st=nfStatus(k);nfSetzen(k,st===""?"ok":st==="ok"?"r":"");} break;
+    case "nfMon": {const m=nfMonat||curYM();const d=new Date(Number(m.slice(0,4)),Number(m.slice(5,7))-1+Number(k),1);const n=iso(d).slice(0,7);if(n<=curYM()){nfMonat=n;render();}} break;
     case "tab": tab=k; render(); window.scrollTo(0,0); if(k==="vermoegen"||k==="uebersicht")fetchKurse(false); break;
     case "kurse": fetchKurse(true); break;
     case "jahr": jahr=Number(k); render(); break;
