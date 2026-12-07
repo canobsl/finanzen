@@ -226,20 +226,35 @@ function istLive(v){return !!(v&&v.coin&&num(v.menge)>0);}
 function kursVon(v){const k=S.kurse&&S.kurse[coinId(v.coin)];return k&&num(k.chf)>0?k:null;}
 function wert(v){if(istLive(v)){const k=kursVon(v);if(k)return num(v.menge)*num(k.chf);}return num(v.betrag);}
 let kursLaedt=false,kursFehler=false,letzterAbruf=0;
+async function holeJson(url){
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),10000);
+  try{const res=await fetch(url,{signal:ctrl.signal,cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);return await res.json();}
+  finally{clearTimeout(t);}
+}
 async function fetchKurse(force){
-  const ids=Array.from(new Set(S.vermoegen.filter(istLive).map(v=>coinId(v.coin))));
+  const syms={};S.vermoegen.filter(istLive).forEach(v=>{syms[coinId(v.coin)]=String(v.coin).trim().toUpperCase();});
+  const ids=Object.keys(syms);
   if(!ids.length||kursLaedt)return;
   if(!force&&Date.now()-letzterAbruf<60000)return;
   if(!navigator.onLine){kursFehler=true;render();return;}
   kursLaedt=true;letzterAbruf=Date.now();if(tab==="vermoegen")render();
   try{
-    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),10000);
-    const res=await fetch("https://api.coingecko.com/api/v3/simple/price?vs_currencies=chf&ids="+encodeURIComponent(ids.join(",")),{signal:ctrl.signal,cache:"no-store"});
-    clearTimeout(t);
-    if(!res.ok)throw new Error("HTTP "+res.status);
-    const d=await res.json(); const jetzt=Date.now();
+    const jetzt=Date.now(); const neu={};
     if(!S.kurse||typeof S.kurse!=="object")S.kurse={};
-    ids.forEach(id=>{const p=d&&d[id]&&Number(d[id].chf);if(p>0)S.kurse[id]={chf:p,zeit:jetzt};});
+    // 1. Versuch: CoinGecko (alle Coins auf einmal)
+    try{
+      const d=await holeJson("https://api.coingecko.com/api/v3/simple/price?vs_currencies=chf&ids="+encodeURIComponent(ids.join(",")));
+      ids.forEach(id=>{const p=d&&d[id]&&Number(d[id].chf);if(p>0)neu[id]=p;});
+    }catch(e){}
+    // 2. Versuch: Coinbase für alles, was fehlt (Gold = XAU, 1 XAUT = 1 Unze Gold)
+    const fehlt=ids.filter(id=>!neu[id]);
+    await Promise.all(fehlt.map(async id=>{
+      const sym=id==="tether-gold"||id==="pax-gold"?"XAU":syms[id];
+      try{const d=await holeJson("https://api.coinbase.com/v2/exchange-rates?currency="+encodeURIComponent(sym));
+        const p=Number(d&&d.data&&d.data.rates&&d.data.rates.CHF);if(p>0)neu[id]=p;}catch(e){}
+    }));
+    if(!Object.keys(neu).length)throw new Error("keine Kurse");
+    Object.keys(neu).forEach(id=>{S.kurse[id]={chf:neu[id],zeit:jetzt};});
     // letzten Live-Wert merken, damit offline etwas Sinnvolles steht
     S.vermoegen.forEach(v=>{if(istLive(v)&&kursVon(v))v.betrag=Math.round(wert(v)*100)/100;});
     kursFehler=false; save();
@@ -382,7 +397,7 @@ function viewVermoegen(){
       let sub="", extra="";
       if(istLive(v)){
         const kv=kursVon(v);
-        sub=nf2.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?" · 1 = "+nf.format(kv.chf):" · Kurs nicht gefunden");
+        sub=nf2.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+nf.format(kv.chf):" · Kurs nicht gefunden");
         const ein=num(v.einstand);
         if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s '+(p<0?"neg":"pos")+'" style="text-align:right">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*10)/10))+" %</div>";}
       }else{
@@ -393,7 +408,7 @@ function viewVermoegen(){
     h+='</div>';
   });
   if(!S.vermoegen.length)h+='<div class="empty">Noch keine Konten. Tippe auf +.</div>';
-  h+='<div class="status">Tippe auf ein Konto zum Bearbeiten. Bei Krypto: Coin + Menge eintragen, dann rechnet die App live.</div>';
+  h+='<div class="status">Tippe auf ein Konto zum Bearbeiten. Flüssig: nur Betrag in CHF. Krypto: Coin + Menge. Gold: Menge XAUT. Krypto und Gold rechnet die App live.</div>';
   return h;
 }
 
@@ -432,6 +447,7 @@ function closeSheet(){
 }
 function drawSheet(){
   const c=sheetState; if(!c)return;
+  if(c.fieldsFn)c.fields=c.fieldsFn(c.values);
   let h='<div class="sheet-bg" data-act="sheetBg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(c.title)+'"><h3>'+esc(c.title)+'</h3><form id="sheetForm" autocomplete="off">';
   c.fields.forEach(f=>{
     if(f.type==="seg"){
@@ -471,20 +487,35 @@ function formEinnahme(e,preset,monatKey){
       jahr=Number(String(x.datum).slice(0,4))||jahr;},
     onDelete:neu?null:()=>{S.einnahmen=S.einnahmen.filter(y=>y.id!==v.id);S.trading=S.trading.filter(t=>t.einnahmeId!==v.id);}});
 }
-function formVermoegen(x){
-  const neu=!x; const v=x?clone(x):{id:uid(),name:"",kategorie:"krypto",betrag:"",notiz:"",coin:"",menge:"",einstand:""};
-  openSheet({title:neu?"Konto hinzufügen":v.name,values:v,fields:[
-    {key:"name",label:"Name",type:"text",placeholder:"z.B. Ledger Bitcoin"},
-    {key:"kategorie",label:"Kategorie",type:"seg",options:Object.entries(KATS)},
-    {key:"coin",label:"Coin für Live-Kurs (z.B. BTC, ETH, SOL, XAUT) – leer bei Bank/Bargeld",type:"text",placeholder:"BTC"},
+function vermFelder(v){
+  const f=[{key:"name",label:"Name",type:"text",placeholder:v.kategorie==="gold"?"z.B. Revolut Gold":v.kategorie==="krypto"?"z.B. Ledger Bitcoin":v.kategorie==="fluessig"?"z.B. UBS Konto, Bargeld":"z.B. Broker"},
+    {key:"kategorie",label:"Kategorie",type:"seg",options:Object.entries(KATS)}];
+  if(v.kategorie==="krypto")f.push(
+    {key:"coin",label:"Coin (z.B. BTC, ETH, SOL)",type:"text",placeholder:"BTC"},
     {key:"menge",label:"Menge (z.B. 0.2)",type:"number",placeholder:"0.2"},
-    {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"},
-    {key:"betrag",label:"Wert in CHF (nur ohne Coin nötig)",type:"number"},
-    {key:"notiz",label:"Notiz",type:"text"}],
+    {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"});
+  else if(v.kategorie==="gold")f.push(
+    {key:"menge",label:"Menge XAUT (1 XAUT = 1 Unze Gold)",type:"number",placeholder:"0.99"},
+    {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"});
+  else f.push({key:"betrag",label:"Wert in CHF",type:"number",placeholder:"z.B. 2500"});
+  f.push({key:"notiz",label:"Notiz (optional)",type:"text"});
+  return f;
+}
+function formVermoegen(x){
+  const neu=!x; const v=x?clone(x):{id:uid(),name:"",kategorie:"fluessig",betrag:"",notiz:"",coin:"",menge:"",einstand:""};
+  if(!(v.kategorie in KATS))v.kategorie="boerse";
+  openSheet({title:neu?"Konto hinzufügen":v.name,values:v,fieldsFn:vermFelder,fields:vermFelder(v),
     onSave:y=>{if(!y.name){toast("Bitte Namen eingeben");return false;}
-      y.coin=String(y.coin||"").trim().toUpperCase();
-      if(y.coin&&!(num(y.menge)>0)){toast("Bitte Menge eingeben");return false;}
-      if(!y.coin){y.menge="";}
+      if(y.kategorie==="krypto"){
+        y.coin=String(y.coin||"").trim().toUpperCase();
+        if(!y.coin){toast("Bitte Coin eingeben, z.B. BTC");return false;}
+        if(!(num(y.menge)>0)){toast("Bitte Menge eingeben");return false;}
+      }else if(y.kategorie==="gold"){
+        y.coin="XAUT";
+        if(!(num(y.menge)>0)){toast("Bitte Menge XAUT eingeben");return false;}
+      }else{
+        y.coin="";y.menge="";y.einstand="";
+      }
       y.aktualisiert=today();
       const i=S.vermoegen.findIndex(z=>z.id===y.id);if(i>=0)S.vermoegen[i]=y;else S.vermoegen.push(y);
       if(y.coin)setTimeout(()=>fetchKurse(true),50);},
