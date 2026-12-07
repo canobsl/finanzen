@@ -387,7 +387,7 @@ function viewUebersicht(){
   Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<div class="row"><span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+'</span><span class="b" style="color:var(--text)">'+nf.format(kat[k])+'</span></div>';});
   h+='</div></div>';
   // Budget
-  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">Budget '+MONATE_LANG[d.getMonth()]+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
+  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
     '<div class="row"><span>Lohn (Job)</span><span class="b pos">'+sgn(lohn)+'</span></div>'+
     '<div class="row"><span>Fixkosten ('+S.fixkosten.length+')</span><span class="b">'+sgn(-fix)+'</span></div>'+
     '<div class="row"><span>Haare schneiden</span><span class="b '+(ein.haare<0?"neg":"pos")+'">'+sgn(ein.haare)+'</span></div>'+
@@ -702,11 +702,17 @@ function formEinnahme(e,preset,monatKey){
     onSave:x=>{if(!x.betrag){toast("Bitte Betrag eingeben");return false;}
       if(x.typ==="haare")S.settings.haarPreis=x.betrag;
       const i=S.einnahmen.findIndex(y=>y.id===x.id);if(i>=0)S.einnahmen[i]=x;else S.einnahmen.push(x);
+      // Kommt die Einnahme aus dem Trading-Journal? Dann dort nachführen statt neu anlegen
+      if(x.tradeId){const t=S.trading.find(z=>z.id===x.tradeId);
+        if(t&&x.typ==="trading"){t.betrag=x.betrag;t.waehrung="CHF";t.datum=x.datum;}
+        else{if(t)delete t.einnahmeLink;delete x.tradeId;}
+        jahr=Number(String(x.datum).slice(0,4))||jahr;return;}
       // Trading-Einnahmen erscheinen automatisch auch im Trading-Journal (verknüpft)
       S.trading=S.trading.filter(t=>t.einnahmeId!==x.id);
       if(x.typ==="trading")S.trading.push({id:uid(),einnahmeId:x.id,datum:x.datum,konto:x.notiz||"Auszahlung",betrag:x.betrag,waehrung:"CHF",notiz:"aus Einnahmen"});
       jahr=Number(String(x.datum).slice(0,4))||jahr;},
-    onDelete:neu?null:()=>{S.einnahmen=S.einnahmen.filter(y=>y.id!==v.id);S.trading=S.trading.filter(t=>t.einnahmeId!==v.id);}});
+    onDelete:neu?null:()=>{S.einnahmen=S.einnahmen.filter(y=>y.id!==v.id);S.trading=S.trading.filter(t=>t.einnahmeId!==v.id);
+      S.trading.forEach(t=>{if(t.einnahmeLink===v.id)delete t.einnahmeLink;});}});
 }
 function vermFelder(v){
   const f=[{key:"name",label:"Name",type:"text",placeholder:v.kategorie==="gold"?"z.B. Revolut Gold":v.kategorie==="krypto"?"z.B. Ledger Bitcoin":v.kategorie==="fluessig"?"z.B. UBS Konto, Bargeld":v.kategorie==="notgroschen"?"z.B. Notgroschen Sparkonto":"z.B. Broker"},
@@ -753,8 +759,20 @@ function formTrade(x){
     {key:"datum",label:"Datum",type:"date"},
     {key:"notiz",label:"Notiz (optional)",type:"text",placeholder:"z.B. Challenge-Gebühr"}],
     onSave:y=>{if(!y.betrag){toast("Bitte Betrag eingeben");return false;}
-      const i=S.trading.findIndex(z=>z.id===y.id);if(i>=0)S.trading[i]=y;else S.trading.push(y);},
-    onDelete:neu?null:()=>{S.trading=S.trading.filter(z=>z.id!==v.id);}});
+      const i=S.trading.findIndex(z=>z.id===y.id);if(i>=0)S.trading[i]=y;else S.trading.push(y);
+      tradeZuEinnahme(y);},
+    onDelete:neu?null:()=>{S.trading=S.trading.filter(z=>z.id!==v.id);
+      if(v.einnahmeLink)S.einnahmen=S.einnahmen.filter(e=>e.id!==v.einnahmeLink);}});
+}
+// Gewinn im Trading-Journal = automatisch Trading-Einnahme (in CHF), ohne Doppelzählung
+function tradeZuEinnahme(t){
+  if(t.einnahmeId){const e=S.einnahmen.find(z=>z.id===t.einnahmeId);if(e){e.betrag=Math.round(inChf(t.betrag,t.waehrung)*100)/100;e.datum=t.datum;}return;}
+  const chfWert=Math.round(inChf(t.betrag,t.waehrung)*100)/100;
+  let e=t.einnahmeLink?S.einnahmen.find(z=>z.id===t.einnahmeLink):null;
+  if(chfWert>0){
+    if(!e){e={id:uid(),typ:"trading"};S.einnahmen.push(e);t.einnahmeLink=e.id;}
+    e.typ="trading";e.tradeId=t.id;e.datum=t.datum;e.betrag=chfWert;e.notiz=(t.konto||"Trading")+(t.waehrung==="USD"?" ("+nf2.format(num(t.betrag))+" $)":"");
+  }else if(e){S.einnahmen=S.einnahmen.filter(z=>z.id!==e.id);delete t.einnahmeLink;}
 }
 function formRechnung(x){
   const neu=!x; const v=x?clone(x):{id:uid(),name:"",betrag:"",faellig:"",bezahlt:false};
