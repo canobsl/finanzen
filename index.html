@@ -143,6 +143,7 @@ const nf4=new Intl.NumberFormat("de-CH",{maximumFractionDigits:10});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function num(v){const n=Number(v);return isFinite(n)?n:0;}
 function chf(n){return "CHF "+nf.format(Math.round(n));}
+function sgnC(n){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+"CHF "+nf.format(Math.abs(r));}
 function sgn(n,suffix){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+nf.format(Math.abs(r))+(suffix?" "+suffix:"");}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function ym(dstr){return String(dstr||"").slice(0,7);}
@@ -384,19 +385,19 @@ function viewUebersicht(){
   h+='<div class="card"><div class="sub">Gesamtvermögen</div><div class="big">'+chf(total)+'</div><div class="stack">';
   Object.keys(KATS).forEach(k=>{if(kat[k]>0&&total>0)h+='<div style="width:'+(kat[k]/total*100).toFixed(1)+'%;background:'+KAT_FARBE[k]+'"></div>';});
   h+='</div><div class="kv">';
-  Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<div class="row"><span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+'</span><span class="b" style="color:var(--text)">'+nf.format(kat[k])+'</span></div>';});
+  Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<div class="row"><span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+'</span><span class="b" style="color:var(--text)">'+chf(kat[k])+'</span></div>';});
   h+='</div></div>';
   // Budget
   h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
-    '<div class="row"><span>Lohn (Job)</span><span class="b pos">'+sgn(lohn)+'</span></div>'+
-    '<div class="row"><span>Fixkosten ('+S.fixkosten.length+')</span><span class="b">'+sgn(-fix)+'</span></div>'+
-    '<div class="row"><span>Haare schneiden</span><span class="b '+(ein.haare<0?"neg":"pos")+'">'+sgn(ein.haare)+'</span></div>'+
-    '<div class="row"><span>Trading-Einnahmen</span><span class="b '+(ein.trading<0?"neg":"pos")+'">'+sgn(ein.trading)+'</span></div>'+
-    (ein.sonst?'<div class="row"><span>Business sonstiges</span><span class="b '+(ein.sonst<0?"neg":"pos")+'">'+sgn(ein.sonst)+'</span></div>':'')+'</div>'+
+    '<div class="row"><span>Lohn (Job)</span><span class="b pos">'+sgnC(lohn)+'</span></div>'+
+    '<div class="row"><span>Fixkosten ('+S.fixkosten.length+')</span><span class="b">'+sgnC(-fix)+'</span></div>'+
+    '<div class="row"><span>Haare schneiden</span><span class="b '+(ein.haare<0?"neg":"pos")+'">'+sgnC(ein.haare)+'</span></div>'+
+    '<div class="row"><span>Trading-Einnahmen</span><span class="b '+(ein.trading<0?"neg":"pos")+'">'+sgnC(ein.trading)+'</span></div>'+
+    (ein.sonst?'<div class="row"><span>Business sonstiges</span><span class="b '+(ein.sonst<0?"neg":"pos")+'">'+sgnC(ein.sonst)+'</span></div>':'')+'</div>'+
     '<div class="hr"></div><div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Netto '+MONATE_LANG[d.getMonth()]+'</span><span class="gold" style="font-size:22px;font-weight:700">'+chf(uebrig)+'</span></div></div>';
   // Sparziel + Trading
-  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+(S.vermoegen.some(v=>v.kategorie==="notgroschen")?nf.format(standAnz)+' von '+nf.format(ziel):'Konto unter Vermögen mit Kategorie Notgroschen anlegen')+'</div></button>'+
-     '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading PnL</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgn(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">CHF, alles umgerechnet</div></button></div>';
+  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+(S.vermoegen.some(v=>v.kategorie==="notgroschen")?chf(standAnz)+' von '+chf(ziel):'Konto unter Vermögen mit Kategorie Notgroschen anlegen')+'</div></button>'+
+     '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading PnL</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgnC(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">alles in CHF umgerechnet</div></button></div>';
   // Rechnungen
   const offen=S.rechnungen.filter(r=>!r.bezahlt).sort((a,b)=>String(a.faellig).localeCompare(String(b.faellig)));
   const summeOffen=offen.reduce((a,r)=>a+num(r.betrag),0);
@@ -404,13 +405,13 @@ function viewUebersicht(){
   if(!S.rechnungen.length)h+='<div class="empty">Keine Einträge.</div>';
   S.rechnungen.slice().sort((a,b)=>(a.bezahlt-b.bezahlt)||String(a.faellig).localeCompare(String(b.faellig))).forEach(r=>{
     const ueber=!r.bezahlt&&r.faellig&&r.faellig<today();
-    h+='<button class="item" data-act="editRech" data-id="'+esc(r.id)+'"><div><div class="t" style="'+(r.bezahlt?"text-decoration:line-through;color:var(--muted)":"")+'">'+esc(r.name)+'</div><div class="s'+(ueber?" neg":"")+'">'+(r.bezahlt?"bezahlt":r.faellig?(ueber?"überfällig seit ":"fällig ")+fmtDate(r.faellig):"ohne Datum")+'</div></div><div class="a">'+nf2.format(num(r.betrag))+'</div></button>';
+    h+='<button class="item" data-act="editRech" data-id="'+esc(r.id)+'"><div><div class="t" style="'+(r.bezahlt?"text-decoration:line-through;color:var(--muted)":"")+'">'+esc(r.name)+'</div><div class="s'+(ueber?" neg":"")+'">'+(r.bezahlt?"bezahlt":r.faellig?(ueber?"überfällig seit ":"fällig ")+fmtDate(r.faellig):"ohne Datum")+'</div></div><div class="a">'+"CHF "+nf2.format(num(r.betrag))+'</div></button>';
   });
   h+='</div><button class="link" data-act="addRech">+ Rechnung oder Schuld erfassen</button>';
   // Fixkosten
   h+='<h2 class="row"><span>Fixkosten pro Monat</span><span class="sub">'+chf(fix)+'</span></h2><div class="list">';
   if(!S.fixkosten.length)h+='<div class="empty">Noch keine Fixkosten.</div>';
-  S.fixkosten.forEach(f=>{h+='<div class="item" style="cursor:default"><div class="t">'+esc(f.name)+'</div><div class="a">'+nf2.format(num(f.betrag))+'</div></div>';});
+  S.fixkosten.forEach(f=>{h+='<div class="item" style="cursor:default"><div class="t">'+esc(f.name)+'</div><div class="a">'+"CHF "+nf2.format(num(f.betrag))+'</div></div>';});
   h+='</div><button class="link" data-act="budget">Fixkosten & Lohn bearbeiten</button>';
   return h;
 }
@@ -429,7 +430,7 @@ function viewEinnahmen(){
   const avg=voll.length?voll.reduce((a,m)=>a+m.total,0)/voll.length:0;
   let h=head("Monat für Monat","Einnahmen",'<button class="iconbtn primary" data-act="add" aria-label="Neue Einnahme">'+ICON.plus+'</button>');
   h+='<div class="chips" id="jahrChips">'+js.slice().reverse().map(y=>'<button class="chip'+(y===jahr?" on":"")+'" data-act="jahr" data-k="'+y+'">'+y+'</button>').join("")+'</div>';
-  h+='<div class="card"><div class="grid3" style="font-size:12px"><div><div class="muted">Total '+jahr+'</div><div class="b" style="font-size:17px;margin-top:2px">'+nf.format(total)+'</div></div><div><div class="muted">Ø pro Monat</div><div class="b" style="font-size:17px;margin-top:2px">'+(voll.length?nf.format(avg):"–")+'</div></div><div><div class="muted">Monate</div><div class="b" style="font-size:17px;margin-top:2px">'+ms.filter((m,i)=>hatEintraege(jahr,i)).length+'</div></div></div></div>';
+  h+='<div class="card"><div class="grid3" style="font-size:12px"><div><div class="muted">Total '+jahr+'</div><div class="b" style="font-size:17px;margin-top:2px">'+chf(total)+'</div></div><div><div class="muted">Ø pro Monat</div><div class="b" style="font-size:17px;margin-top:2px">'+(voll.length?chf(avg):"–")+'</div></div><div><div class="muted">Monate</div><div class="b" style="font-size:17px;margin-top:2px">'+ms.filter((m,i)=>hatEintraege(jahr,i)).length+'</div></div></div></div>';
   if(jahr===jetzt.getFullYear())h+='<div class="grid3" style="margin-bottom:12px"><button class="quick" data-act="quick" data-k="haare">'+ICON.scissors+'Haarschnitt</button><button class="quick" data-act="quick" data-k="trading">'+ICON.up+'Trading +</button><button class="quick" data-act="quick" data-k="job">'+ICON.cash+'Lohn</button></div>';
   h+='<div class="list">';
   let any=false;
@@ -438,9 +439,9 @@ function viewEinnahmen(){
     if(!hatEintraege(jahr,i)&&!(jahr===jetzt.getFullYear()&&i<=laufend&&i>=ersterMonat(jahr)))continue;
     any=true;
     const es=S.einnahmen.filter(e=>ym(e.datum)===key);
-    const teile=es.map(e=>e.typ==="gesamt"?(e.notiz?"+ "+e.notiz:"Lohn"):(TYPEN[e.typ]||e.typ)+" "+nf.format(num(e.betrag)));
+    const teile=es.map(e=>e.typ==="gesamt"?(e.notiz?"+ "+e.notiz:"Lohn"):(TYPEN[e.typ]||e.typ)+" CHF "+nf.format(num(e.betrag)));
     const offen=i===laufend;
-    h+='<button class="item" data-act="monat" data-k="'+key+'"><div style="min-width:0"><div class="t">'+MONATE_LANG[i]+(offen?' <span class="sub">· läuft</span>':'')+'</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(teile.length?esc(teile.join(" · ")):"noch nichts erfasst")+'</div></div><div class="a'+(offen?" gold":"")+'">'+nf.format(ms[i].total)+'</div></button>';
+    h+='<button class="item" data-act="monat" data-k="'+key+'"><div style="min-width:0"><div class="t">'+MONATE_LANG[i]+(offen?' <span class="sub">· läuft</span>':'')+'</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(teile.length?esc(teile.join(" · ")):"noch nichts erfasst")+'</div></div><div class="a'+(offen?" gold":"")+'">'+chf(ms[i].total)+'</div></button>';
   }
   if(!any)h+='<div class="empty">Keine Einträge in '+jahr+'.</div>';
   h+='</div>';
@@ -454,7 +455,7 @@ function openMonat(key){
   const tot=es.reduce((a,e)=>a+num(e.betrag),0);
   let h='<div class="sheet-bg" data-act="sheetBg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+MONATE_LANG[i]+' '+y+'"><div class="row" style="margin-bottom:12px"><h3 style="margin:0">'+MONATE_LANG[i]+' '+y+'</h3><span class="gold b" style="font-size:18px">'+chf(tot)+'</span></div><div class="list" style="background:var(--card2)">';
   if(!es.length)h+='<div class="empty">Noch nichts erfasst.</div>';
-  es.forEach(e=>{h+='<button class="item" data-act="editEin" data-id="'+esc(e.id)+'"><div><div class="t">'+esc(TYPEN[e.typ]||e.typ)+(e.notiz?' · '+esc(e.notiz):'')+'</div><div class="s">'+fmtDate(e.datum)+'</div></div><div class="a '+(num(e.betrag)<0?"neg":"pos")+'">'+sgn(num(e.betrag))+'</div></button>';});
+  es.forEach(e=>{h+='<button class="item" data-act="editEin" data-id="'+esc(e.id)+'"><div><div class="t">'+esc(TYPEN[e.typ]||e.typ)+(e.notiz?' · '+esc(e.notiz):'')+'</div><div class="s">'+fmtDate(e.datum)+'</div></div><div class="a '+(num(e.betrag)<0?"neg":"pos")+'">'+sgnC(num(e.betrag))+'</div></button>';});
   h+='</div><div class="btns"><button type="button" class="btn" data-act="sheetClose">Schliessen</button><button type="button" class="btn primary" data-act="monatAdd" data-k="'+key+'">+ Eintrag</button></div></div></div>';
   sheetState=null; monatOffen=key; document.getElementById("sheetRoot").innerHTML=h;
 }
@@ -476,13 +477,13 @@ function viewVermoegen(){
       let sub="", extra="";
       if(istLive(v)){
         const kv=kursVon(v);
-        sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+nf.format(kv.chf):" · Kurs nicht gefunden");
+        sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+"CHF "+nf.format(kv.chf):" · Kurs nicht gefunden");
         const ein=num(v.einstand);
         if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s" style="text-align:right;font-weight:700;'+(p<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
       }else{
         sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
       }
-      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+nf.format(wert(v))+'</div>'+extra+'</div></button>';
+      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
     });
     h+='</div>';
   });
@@ -495,21 +496,21 @@ function viewTrading(){
   const tr=tradingSummen(); const m=curYM();
   const limit=num(S.settings.tradingLimit); const verl=tradingVerlustMonat(m); const pl=limit>0?Math.min(100,verl/limit*100):0;
   let h=head("Alle Konten seit Beginn","Trading",'<button class="iconbtn primary" data-act="addTrade" aria-label="Trade erfassen">'+ICON.plus+'</button>');
-  h+='<div class="card"><div class="sub">Netto-Ergebnis</div><div class="big '+(tr.totalChf<0?"neg":"pos")+'">'+sgn(tr.totalChf,"CHF")+'</div><div class="sub" style="margin-top:4px">davon '+sgn(tr.usd,"$")+' (Kurs '+nf2.format(num(S.settings.usdChf))+') und '+sgn(tr.chf,"CHF")+'</div>'+
-    '<div class="grid3" style="margin-top:14px;font-size:12px"><div><div class="muted">Gewinne</div><div class="b pos" style="font-size:15px;margin-top:2px">'+nf.format(tr.gew)+'</div></div><div><div class="muted">Verluste</div><div class="b neg" style="font-size:15px;margin-top:2px">'+nf.format(-tr.verl)+'</div></div><div><div class="muted">Einträge</div><div class="b" style="font-size:15px;margin-top:2px">'+S.trading.length+'</div></div></div></div>';
+  h+='<div class="card"><div class="sub">Netto-Ergebnis</div><div class="big '+(tr.totalChf<0?"neg":"pos")+'">'+sgnC(tr.totalChf)+'</div><div class="sub" style="margin-top:4px">davon '+sgn(tr.usd,"$")+' (Kurs '+nf2.format(num(S.settings.usdChf))+') und '+sgnC(tr.chf)+'</div>'+
+    '<div class="grid3" style="margin-top:14px;font-size:12px"><div><div class="muted">Gewinne</div><div class="b pos" style="font-size:15px;margin-top:2px">'+chf(tr.gew)+'</div></div><div><div class="muted">Verluste</div><div class="b neg" style="font-size:15px;margin-top:2px">'+chf(-tr.verl)+'</div></div><div><div class="muted">Einträge</div><div class="b" style="font-size:15px;margin-top:2px">'+S.trading.length+'</div></div></div></div>';
   if(limit>0){
-    h+='<div class="card"><div class="row"><div class="b" style="font-size:14px">Verlust-Limit '+MONATE_LANG[new Date().getMonth()]+'</div><div class="sub">'+nf.format(verl)+' von '+nf.format(limit)+' CHF</div></div><div class="bar"><div style="width:'+pl.toFixed(1)+'%;background:'+(pl>=100?"var(--red)":"var(--gold)")+'"></div></div><div class="sub" style="margin-top:8px">'+(pl>=100?"Limit erreicht – diesen Monat keine neue Challenge.":"Neue Challenge oder Einzahlung nur, solange Limit frei ist.")+'</div></div>';
+    h+='<div class="card"><div class="row"><div class="b" style="font-size:14px">Verlust-Limit '+MONATE_LANG[new Date().getMonth()]+'</div><div class="sub">'+chf(verl)+' von '+chf(limit)+'</div></div><div class="bar"><div style="width:'+pl.toFixed(1)+'%;background:'+(pl>=100?"var(--red)":"var(--gold)")+'"></div></div><div class="sub" style="margin-top:8px">'+(pl>=100?"Limit erreicht – diesen Monat keine neue Challenge.":"Neue Challenge oder Einzahlung nur, solange Limit frei ist.")+'</div></div>';
   }
   // nach Konto
   const k={}; S.trading.forEach(t=>{const n=t.konto||"Ohne Konto";k[n]=(k[n]||0)+inChf(t.betrag,t.waehrung);});
   const ks=Object.entries(k).sort((a,b)=>a[1]-b[1]); const maxAbs=Math.max(1,...ks.map(x=>Math.abs(x[1])));
   h+='<h2>Nach Konto (in CHF)</h2><div class="list">';
   if(!ks.length)h+='<div class="empty">Noch keine Einträge.</div>';
-  ks.forEach(([n,v])=>{h+='<div style="padding:11px 0;border-bottom:1px solid var(--line)"><div class="row" style="font-size:14px"><span style="font-weight:500">'+esc(n)+'</span><span class="b '+(v<0?"neg":"pos")+'">'+sgn(v)+'</span></div><div class="bar" style="height:4px;margin-top:8px"><div style="width:'+(Math.abs(v)/maxAbs*100).toFixed(1)+'%;background:'+(v<0?"var(--red)":"var(--green)")+'"></div></div></div>';});
+  ks.forEach(([n,v])=>{h+='<div style="padding:11px 0;border-bottom:1px solid var(--line)"><div class="row" style="font-size:14px"><span style="font-weight:500">'+esc(n)+'</span><span class="b '+(v<0?"neg":"pos")+'">'+sgnC(v)+'</span></div><div class="bar" style="height:4px;margin-top:8px"><div style="width:'+(Math.abs(v)/maxAbs*100).toFixed(1)+'%;background:'+(v<0?"var(--red)":"var(--green)")+'"></div></div></div>';});
   h+='</div>';
   h+='<h2>Alle Einträge</h2><div class="list">';
   S.trading.slice().sort((a,b)=>String(b.datum).localeCompare(String(a.datum))).forEach(t=>{
-    h+='<button class="item" data-act="editTrade" data-id="'+esc(t.id)+'"><div><div class="t">'+esc(t.konto||"Ohne Konto")+(t.notiz?' · '+esc(t.notiz):'')+'</div><div class="s">'+(t.datum?fmtDate(t.datum):"ohne Datum")+'</div></div><div class="a '+(num(t.betrag)<0?"neg":"pos")+'">'+sgn(num(t.betrag),t.waehrung==="USD"?"$":"CHF")+'</div></button>';
+    h+='<button class="item" data-act="editTrade" data-id="'+esc(t.id)+'"><div><div class="t">'+esc(t.konto||"Ohne Konto")+(t.notiz?' · '+esc(t.notiz):'')+'</div><div class="s">'+(t.datum?fmtDate(t.datum):"ohne Datum")+'</div></div><div class="a '+(num(t.betrag)<0?"neg":"pos")+'">'+(t.waehrung==="USD"?sgn(num(t.betrag),"$"):sgnC(num(t.betrag)))+'</div></button>';
   });
   if(!S.trading.length)h+='<div class="empty">Noch keine Einträge.</div>';
   h+='</div>';
@@ -795,8 +796,8 @@ function fixListHtml(){
 function budgetLiveHtml(){
   const v=sheetState.values; const lohn=parseNum(v.lohn); const fix=v._fix.reduce((a,f)=>a+parseNum(f.betrag),0); const u=lohn-fix;
   return '<div class="card" id="budgetLive" style="background:var(--card2);margin:4px 0 14px"><div class="kv" style="margin-top:0">'+
-    '<div class="row"><span>Lohn</span><span class="b pos">'+sgn(lohn)+'</span></div>'+
-    '<div class="row"><span>Fixkosten</span><span class="b">'+sgn(-fix)+'</span></div></div><div class="hr"></div>'+
+    '<div class="row"><span>Lohn</span><span class="b pos">'+sgnC(lohn)+'</span></div>'+
+    '<div class="row"><span>Fixkosten</span><span class="b">'+sgnC(-fix)+'</span></div></div><div class="hr"></div>'+
     '<div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Bleibt übrig</span><span class="'+(u<0?"neg":"gold")+'" style="font-size:24px;font-weight:700">'+chf(u)+'</span></div>'+
     '<div class="sub" style="margin-top:6px">Ohne Business-Einnahmen. '+(lohn>0?"Fixkosten = "+Math.round(fix/lohn*100)+"% vom Lohn.":"")+'</div></div>';
 }
