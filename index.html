@@ -17,7 +17,7 @@
   --green:#4ADE80; --red:#F87171; --violet:#8B7CF6; --blue:#2DD4BF; --grey:#52525B;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{font-variant-numeric:tabular-nums;margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -118,6 +118,15 @@ nav button.on{color:var(--gold)}
 .serie{font-size:72px;font-weight:800;line-height:1;color:var(--gold2);text-align:center;margin-top:6px}
 .bigbtn{width:100%;min-height:56px;border-radius:18px;border:none;font-size:17px;font-weight:700;background:var(--gold);color:#07080B;margin-bottom:12px}
 .bigbtn.done{background:rgba(74,222,128,.1);color:#BBF7D0;border:1px solid var(--green);box-shadow:0 0 18px rgba(74,222,128,.35)}
+.zs{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.zr{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;column-gap:10px;align-items:baseline;font-size:14px}
+.zr .zl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zr .zc{color:var(--muted);font-size:12px;font-weight:500}
+.zr .zn{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zr.gross{border-top:1px solid var(--line);padding-top:12px;margin-top:3px}
+.zr.gross .zl{color:var(--text);font-weight:600;font-size:15px}
+.zr.gross .zn{font-size:22px;font-weight:700;color:var(--gold)}
+.zr.gross .zc{color:var(--gold)}
 .check{width:24px;height:24px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 </style>
 </head>
@@ -143,6 +152,11 @@ const nf4=new Intl.NumberFormat("de-CH",{maximumFractionDigits:10});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function num(v){const n=Number(v);return isFinite(n)?n:0;}
 function chf(n){return "CHF "+nf.format(Math.round(n));}
+// Betragszeile: Text | CHF | Zahl, sauber untereinander ausgerichtet
+function zeile(label,n,o){o=o||{};const r=Math.round(n);
+  const txt=(o.vz?(r<0?"− ":r>0?"+ ":""):(r<0?"− ":""))+nf.format(Math.abs(r));
+  const cls=o.farbe?(r<0?" neg":r>0?" pos":""):"";
+  return '<div class="zr'+(o.gross?" gross":"")+'"><span class="zl">'+label+'</span><span class="zc">CHF</span><span class="zn'+cls+'">'+txt+'</span></div>';}
 function sgnC(n){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+"CHF "+nf.format(Math.abs(r));}
 function sgn(n,suffix){const r=Math.round(n);return (r<0?"− ":r>0?"+ ":"")+nf.format(Math.abs(r))+(suffix?" "+suffix:"");}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -172,7 +186,7 @@ const ICON={
 };
 
 /* ---------- Daten ---------- */
-const LEER={v:1,settings:{lohn:4932,usdChf:0.81,tradingLimit:200,sparzielName:"Notgroschen",sparziel:5000,haarPreis:0},
+const LEER={v:1,settings:{lohn:4932,usdChf:0.81,sparzielName:"Notgroschen",sparziel:5000,haarPreis:0},
   fixkosten:[],einnahmen:[],vermoegen:[],trading:[],rechnungen:[],
   fitness:{name:"Ganzkörper",plan:[
     {id:"u1",name:"Liegestütze",wdh:"3 × 12",pause:"60 s",bild:"liegestuetz"},
@@ -272,7 +286,6 @@ function tradingSummen(){
   S.trading.forEach(t=>{const b=num(t.betrag);if(t.waehrung==="USD")usd+=b;else chfv+=b;const c=inChf(b,t.waehrung);if(c>0)gew+=c;else verl+=c;});
   return {usd,chf:chfv,totalChf:usd2chf(usd)+chfv,gew,verl};
 }
-function tradingVerlustMonat(m){return S.trading.reduce((a,t)=>{if(ym(t.datum)!==m)return a;const c=inChf(t.betrag,t.waehrung);return c<0?a-c:a;},0);}
 
 /* ---------- Live-Kurse (CoinGecko, ohne Konto) ---------- */
 const COINS={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",BNB:"binancecoin",XAUT:"tether-gold",PAXG:"pax-gold",
@@ -384,17 +397,17 @@ function viewUebersicht(){
   // Vermögen
   h+='<div class="card"><div class="sub">Gesamtvermögen</div><div class="big">'+chf(total)+'</div><div class="stack">';
   Object.keys(KATS).forEach(k=>{if(kat[k]>0&&total>0)h+='<div style="width:'+(kat[k]/total*100).toFixed(1)+'%;background:'+KAT_FARBE[k]+'"></div>';});
-  h+='</div><div class="kv">';
-  Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+='<div class="row"><span><span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k]+'</span><span class="b" style="color:var(--text)">'+chf(kat[k])+'</span></div>';});
+  h+='</div><div class="zs">';
+  Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+=zeile('<span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k],kat[k]);});
   h+='</div></div>';
   // Budget
-  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="kv">'+
-    '<div class="row"><span>Lohn (Job)</span><span class="b pos">'+sgnC(lohn)+'</span></div>'+
-    '<div class="row"><span>Fixkosten ('+S.fixkosten.length+')</span><span class="b">'+sgnC(-fix)+'</span></div>'+
-    '<div class="row"><span>Haare schneiden</span><span class="b '+(ein.haare<0?"neg":"pos")+'">'+sgnC(ein.haare)+'</span></div>'+
-    '<div class="row"><span>Trading-Einnahmen</span><span class="b '+(ein.trading<0?"neg":"pos")+'">'+sgnC(ein.trading)+'</span></div>'+
-    (ein.sonst?'<div class="row"><span>Business sonstiges</span><span class="b '+(ein.sonst<0?"neg":"pos")+'">'+sgnC(ein.sonst)+'</span></div>':'')+'</div>'+
-    '<div class="hr"></div><div class="row" style="align-items:baseline"><span class="sub" style="font-size:14px">Netto '+MONATE_LANG[d.getMonth()]+'</span><span class="gold" style="font-size:22px;font-weight:700">'+chf(uebrig)+'</span></div></div>';
+  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="zs">'+
+    zeile("Lohn (Job)",lohn,{vz:1,farbe:1})+
+    zeile("Fixkosten ("+S.fixkosten.length+")",-fix,{vz:1})+
+    (ein.haare?zeile("Haare schneiden",ein.haare,{vz:1,farbe:1}):'')+
+    (ein.trading?zeile("Trading-Einnahmen",ein.trading,{vz:1,farbe:1}):'')+
+    (ein.sonst?zeile("Business sonstiges",ein.sonst,{vz:1,farbe:1}):'')+
+    zeile("Netto "+MONATE_LANG[d.getMonth()],uebrig,{gross:1})+'</div></div>';
   // Sparziel + Trading
   h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+(S.vermoegen.some(v=>v.kategorie==="notgroschen")?chf(standAnz)+' von '+chf(ziel):'Konto unter Vermögen mit Kategorie Notgroschen anlegen')+'</div></button>'+
      '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading PnL</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgnC(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">alles in CHF umgerechnet</div></button></div>';
@@ -464,7 +477,7 @@ function viewVermoegen(){
   const kat=vermoegenNachKat(); const total=Object.values(kat).reduce((a,b)=>a+b,0);
   const hatLive=S.vermoegen.some(istLive); const lz=letzteKursZeit();
   let h=head("Stand aller Konten","Vermögen",'<button class="iconbtn primary" data-act="addVerm" aria-label="Konto hinzufügen">'+ICON.plus+'</button>');
-  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="kv"><div class="row"><span>Flüssig</span><span class="b">'+chf(kat.fluessig)+'</span></div><div class="row"><span>Notgroschen</span><span class="b">'+chf(kat.notgroschen)+'</span></div><div class="row"><span>Aktueller Wert am Markt</span><span class="b">'+chf(total-kat.fluessig-kat.notgroschen)+'</span></div></div>';
+  h+='<div class="card"><div class="sub">Gesamt</div><div class="big">'+chf(total)+'</div><div class="zs">'+zeile('<span class="dot" style="background:'+KAT_FARBE.fluessig+'"></span>Flüssig',kat.fluessig)+zeile('<span class="dot" style="background:'+KAT_FARBE.notgroschen+'"></span>Notgroschen',kat.notgroschen)+zeile('<span class="dot" style="background:#9AA1AE"></span>Aktueller Wert am Markt',total-kat.fluessig-kat.notgroschen)+'</div>';
   if(hatLive){
     h+='<div class="hr"></div><div class="row"><div class="sub">'+(kursLaedt?"Kurse werden geladen …":kursFehler?'<span class="neg">Offline</span> · letzter Stand '+zeitText(lz):"Live-Kurse · "+zeitText(lz))+'</div><button class="link" style="padding:0 0 0 10px" data-act="kurse">Aktualisieren</button></div>';
   }
@@ -494,13 +507,9 @@ function viewVermoegen(){
 
 function viewTrading(){
   const tr=tradingSummen(); const m=curYM();
-  const limit=num(S.settings.tradingLimit); const verl=tradingVerlustMonat(m); const pl=limit>0?Math.min(100,verl/limit*100):0;
   let h=head("Alle Konten seit Beginn","Trading",'<button class="iconbtn primary" data-act="addTrade" aria-label="Trade erfassen">'+ICON.plus+'</button>');
   h+='<div class="card"><div class="sub">Netto-Ergebnis</div><div class="big '+(tr.totalChf<0?"neg":"pos")+'">'+sgnC(tr.totalChf)+'</div><div class="sub" style="margin-top:4px">davon '+sgn(tr.usd,"$")+' (Kurs '+nf2.format(num(S.settings.usdChf))+') und '+sgnC(tr.chf)+'</div>'+
     '<div class="grid3" style="margin-top:14px;font-size:12px"><div><div class="muted">Gewinne</div><div class="b pos" style="font-size:15px;margin-top:2px">'+chf(tr.gew)+'</div></div><div><div class="muted">Verluste</div><div class="b neg" style="font-size:15px;margin-top:2px">'+chf(-tr.verl)+'</div></div><div><div class="muted">Einträge</div><div class="b" style="font-size:15px;margin-top:2px">'+S.trading.length+'</div></div></div></div>';
-  if(limit>0){
-    h+='<div class="card"><div class="row"><div class="b" style="font-size:14px">Verlust-Limit '+MONATE_LANG[new Date().getMonth()]+'</div><div class="sub">'+chf(verl)+' von '+chf(limit)+'</div></div><div class="bar"><div style="width:'+pl.toFixed(1)+'%;background:'+(pl>=100?"var(--red)":"var(--gold)")+'"></div></div><div class="sub" style="margin-top:8px">'+(pl>=100?"Limit erreicht – diesen Monat keine neue Challenge.":"Neue Challenge oder Einzahlung nur, solange Limit frei ist.")+'</div></div>';
-  }
   // nach Konto
   const k={}; S.trading.forEach(t=>{const n=t.konto||"Ohne Konto";k[n]=(k[n]||0)+inChf(t.betrag,t.waehrung);});
   const ks=Object.entries(k).sort((a,b)=>a[1]-b[1]); const maxAbs=Math.max(1,...ks.map(x=>Math.abs(x[1])));
@@ -836,14 +845,13 @@ function migrate3(){
 }
 
 function formSettings(){
-  const v={tradingLimit:S.settings.tradingLimit,usdChf:S.settings.usdChf};
+  const v={usdChf:S.settings.usdChf};
   openSheet({title:"Einstellungen",values:v,fields:[
-    {key:"tradingLimit",label:"Trading-Verlustlimit pro Monat (CHF, 0 = aus)",type:"number"},
     {key:"usdChf",label:"Kurs USD → CHF",type:"number"}],
     extra:()=>'<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="budget">Lohn & Fixkosten</button><button type="button" class="btn" data-act="sparziel">Sparziel</button></div>'+
       '<div class="field" style="margin-top:6px"><label>Daten & Backup'+(S.letztesBackup?" · letztes Backup "+fmtDate(S.letztesBackup):"")+'</label></div>'+
       '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="export">Backup sichern</button><button type="button" class="btn" data-act="import">Backup laden</button></div>',
-    onSave:y=>{S.settings.tradingLimit=y.tradingLimit;S.settings.usdChf=y.usdChf||0.81;}});
+    onSave:y=>{S.settings.usdChf=y.usdChf||0.81;}});
 }
 function syncFix(){if(!sheetState||!sheetState.values._fix)return;document.querySelectorAll("[data-fix]").forEach(el=>{sheetState.values._fix[Number(el.dataset.fix)][el.dataset.p]=el.value;});}
 
