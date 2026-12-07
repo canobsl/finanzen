@@ -307,6 +307,7 @@ async function holeJson(url){
   finally{clearTimeout(t);}
 }
 async function fetchKurse(force){
+  mfxHole(force);
   const syms={};S.vermoegen.filter(istLive).forEach(v=>{syms[coinId(v.coin)]=String(v.coin).trim().toUpperCase();});
   const ids=Object.keys(syms);
   if(!ids.length||kursLaedt)return;
@@ -350,6 +351,60 @@ function letzteKursZeit(){let m=0;S.vermoegen.filter(istLive).forEach(v=>{const 
 setInterval(()=>{if(document.visibilityState==="visible"&&S&&bereich==="finanzen"&&(tab==="vermoegen"||tab==="uebersicht"))fetchKurse(false);},120000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S)fetchKurse(false);});
 window.addEventListener("online",()=>{if(S)fetchKurse(true);});
+
+/* ---------- Myfxbook (Trading-Konto live) ---------- */
+// Login wird NUR auf diesem iPhone gespeichert (eigener Speicher), nie im Backup und nie auf GitHub.
+const MFX_KEY="lida-myfxbook";
+let mfxKonten=[], mfxStatus="", mfxLaedt=false, mfxLetzter=0;
+function mfxDaten(){try{return JSON.parse(localStorage.getItem(MFX_KEY)||"null")||{};}catch(e){return {};}}
+function mfxSpeichern(d){try{localStorage.setItem(MFX_KEY,JSON.stringify(d));}catch(e){}}
+function mfxAktiv(){const d=mfxDaten();return !!(d.email&&d.pw);}
+async function mfxJson(pfad,params){
+  const q=Object.keys(params).map(k=>k+"="+encodeURIComponent(params[k])).join("&");
+  return holeJson("https://www.myfxbook.com/api/"+pfad+"?"+q);
+}
+async function mfxHole(force){
+  if(!mfxAktiv()||mfxLaedt)return;
+  if(!force&&Date.now()-mfxLetzter<300000)return;
+  if(!navigator.onLine){mfxStatus="Offline";return;}
+  mfxLaedt=true; mfxLetzter=Date.now();
+  const d=mfxDaten();
+  try{
+    let r=null;
+    if(d.session){try{r=await mfxJson("get-my-accounts.json",{session:d.session});}catch(e){r=null;}}
+    if(!r||r.error){
+      const l=await mfxJson("login.json",{email:d.email,password:d.pw});
+      if(!l||l.error||!l.session)throw new Error("login:"+((l&&l.message)||"Login fehlgeschlagen"));
+      d.session=l.session; mfxSpeichern(d);
+      r=await mfxJson("get-my-accounts.json",{session:d.session});
+    }
+    if(!r||r.error)throw new Error("login:"+((r&&r.message)||"Konten nicht gefunden"));
+    mfxKonten=(r.accounts||[]).map(a=>({id:String(a.id),name:String(a.name||a.id),equity:num(a.equity),balance:num(a.balance),waehrung:String(a.currency||"USD").toUpperCase()}));
+    const jetzt=Date.now(); let n=0;
+    S.vermoegen.forEach(v=>{if(!v.mfx)return;const a=mfxKonten.find(x=>x.id===String(v.mfx));if(!a)return;
+      v.betrag=Math.round(mfxInChf(a.equity,a.waehrung)*100)/100; v.mfxZeit=jetzt; v.mfxOrig=a.equity; v.mfxWhg=a.waehrung; n++;});
+    mfxStatus="Verbunden · "+mfxKonten.length+" Konto"+(mfxKonten.length===1?"":"en")+" gefunden";
+    if(n)save();
+  }catch(e){
+    const m=String(e&&e.message||"");
+    mfxStatus=m.startsWith("login:")?"Myfxbook meldet: "+m.slice(6):"Myfxbook nicht erreichbar (evtl. blockiert Myfxbook Abfragen aus Web-Apps)";
+  }
+  mfxLaedt=false; render(); if(sheetState&&sheetState.mfxSheet)drawSheet();
+}
+function mfxInChf(betrag,whg){return whg==="USD"?usd2chf(betrag):whg==="EUR"?num(betrag)*num(S.settings.eurChf||0.94):num(betrag);}
+function formMfx(){
+  const d=mfxDaten();
+  openSheet({title:"Myfxbook verbinden",mfxSheet:true,values:{email:d.email||"",pw:d.pw||""},fields:[
+    {key:"email",label:"Myfxbook E-Mail",type:"text",placeholder:"deine@email.ch"},
+    {key:"pw",label:"Myfxbook Passwort",type:"password"}],
+    extra:()=>'<div class="sub" style="margin:-4px 0 12px;line-height:1.45">Wird nur auf diesem iPhone gespeichert. Nicht im Backup, nicht auf GitHub.</div>'+
+      (mfxStatus?'<div class="card" style="background:var(--card2);margin-bottom:12px"><div class="b" style="font-size:14px">Status</div><div class="sub" style="margin-top:4px">'+esc(mfxLaedt?"Verbinde …":mfxStatus)+'</div>'+
+        (mfxKonten.length?'<div class="sub" style="margin-top:6px">'+mfxKonten.map(a=>esc(a.name)+' · '+esc(a.waehrung)+' '+nf2.format(a.equity)).join('<br>')+'</div>':'')+'</div>':''),
+    onSave:y=>{if(!y.email||!y.pw){toast("Bitte E-Mail und Passwort eingeben");return false;}
+      mfxSpeichern({email:y.email,pw:y.pw}); mfxStatus="Verbinde …"; setTimeout(()=>{mfxHole(true).then(()=>toast(mfxStatus));},50);},
+    onDelete:d.email?()=>{try{localStorage.removeItem(MFX_KEY);}catch(e){} mfxKonten=[]; mfxStatus="";
+      S.vermoegen.forEach(v=>{delete v.mfxZeit;});}:null});
+}
 
 /* ---------- Render ---------- */
 function render(){
@@ -495,10 +550,12 @@ function viewVermoegen(){
         sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+"CHF "+kursText(kv.chf):" · Kurs nicht gefunden");
         const ein=num(v.einstand);
         if(ein>0){const p=(wert(v)-ein)/ein*100;extra='<div class="s" style="text-align:right;font-weight:700;'+(p<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
+      }else if(v.mfx){
+        sub="Myfxbook · "+(v.mfxZeit?(v.mfxWhg&&v.mfxWhg!=="CHF"?esc(v.mfxWhg)+" "+nf2.format(num(v.mfxOrig))+" · ":"")+"Stand "+zeitText(v.mfxZeit):"noch kein Stand")+(mfxStatus&&!mfxStatus.startsWith("Verbunden")?' · <span class="neg">Abruf fehlgeschlagen</span>':'');
       }else{
         sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
       }
-      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
+      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)||(v.mfx&&v.mfxZeit)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
     });
     h+='</div>';
   });
@@ -686,7 +743,7 @@ function drawSheet(){
     if(f.type==="seg"){
       h+='<div class="field"><label>'+esc(f.label)+'</label><div class="seg">'+f.options.map(o=>'<button type="button" data-act="seg" data-f="'+f.key+'" data-k="'+esc(o[0])+'" class="'+(c.values[f.key]===o[0]?"on":"")+'">'+esc(o[1])+'</button>').join("")+'</div></div>';
     }else{
-      const t=f.type==="number"?'type="text" inputmode="decimal"':f.type==="date"?'type="date"':'type="text"';
+      const t=f.type==="number"?'type="text" inputmode="decimal"':f.type==="date"?'type="date"':f.type==="password"?'type="password" autocomplete="current-password"':'type="text"';
       h+='<div class="field"><label for="f_'+f.key+'">'+esc(f.label)+'</label><input id="f_'+f.key+'" name="'+f.key+'" '+t+' value="'+esc(c.values[f.key]==null?"":c.values[f.key])+'"'+(f.placeholder?' placeholder="'+esc(f.placeholder)+'"':'')+'></div>';
     }
   });
@@ -736,6 +793,12 @@ function vermFelder(v){
   else if(v.kategorie==="gold")f.push(
     {key:"menge",label:"Menge XAUT (1 XAUT = 1 Unze Gold)",type:"number",placeholder:"0.99"},
     {key:"einstand",label:"Kaufpreis total in CHF (optional, für + / − %)",type:"number"});
+  else if(v.kategorie==="boerse"&&(mfxKonten.length||v.mfx)){
+    const opts=[["","Nein, von Hand"]].concat(mfxKonten.map(a=>[a.id,a.name]));
+    if(v.mfx&&!mfxKonten.some(a=>a.id===String(v.mfx)))opts.push([String(v.mfx),"Verknüpftes Konto"]);
+    f.push({key:"mfx",label:"Live über Myfxbook?",type:"seg",options:opts});
+    if(!v.mfx)f.push({key:"betrag",label:"Wert in CHF",type:"number",placeholder:"z.B. 2500"});
+  }
   else f.push({key:"betrag",label:"Wert in CHF",type:"number",placeholder:"z.B. 2500"});
   f.push({key:"notiz",label:"Notiz (optional)",type:"text"});
   return f;
@@ -754,6 +817,8 @@ function formVermoegen(x){
         if(!(num(y.menge)>0)){toast("Bitte Menge XAUT eingeben");return false;}
       }else{
         y.coin="";y.menge="";y.einstand="";
+        if(y.kategorie!=="boerse"||!y.mfx){delete y.mfx;delete y.mfxZeit;}
+        if(y.mfx)setTimeout(()=>mfxHole(true),50);
       }
       y.aktualisiert=today();
       const i=S.vermoegen.findIndex(z=>z.id===y.id);if(i>=0)S.vermoegen[i]=y;else S.vermoegen.push(y);
@@ -851,6 +916,7 @@ function formSettings(){
   openSheet({title:"Einstellungen",values:v,fields:[
     {key:"usdChf",label:"Kurs USD → CHF",type:"number"}],
     extra:()=>'<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="budget">Lohn & Fixkosten</button><button type="button" class="btn" data-act="sparziel">Sparziel</button></div>'+
+      '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="mfx">'+(mfxAktiv()?"Myfxbook ✓":"Myfxbook verbinden")+'</button></div>'+
       '<div class="field" style="margin-top:6px"><label>Daten & Backup'+(S.letztesBackup?" · letztes Backup "+fmtDate(S.letztesBackup):"")+'</label></div>'+
       '<div class="btns" style="margin:0 0 14px"><button type="button" class="btn" data-act="export">Backup sichern</button><button type="button" class="btn" data-act="import">Backup laden</button></div>',
     onSave:y=>{S.settings.usdChf=y.usdChf||0.81;}});
@@ -880,6 +946,7 @@ document.addEventListener("click",ev=>{
     case "nfMon": {const m=nfMonat||curYM();const d=new Date(Number(m.slice(0,4)),Number(m.slice(5,7))-1+Number(k),1);const n=iso(d).slice(0,7);if(n<=curYM()){nfMonat=n;render();}} break;
     case "tab": tab=k; render(); window.scrollTo(0,0); if(k==="vermoegen"||k==="uebersicht")fetchKurse(false); break;
     case "kurse": fetchKurse(true); break;
+    case "mfx": formMfx(); break;
     case "jahr": jahr=Number(k); render(); break;
     case "add": formEinnahme(null,"haare"); break;
     case "quick": formEinnahme(null,k); break;
