@@ -559,7 +559,7 @@ function viewVermoegen(){
       if(istLive(v)&&num(v.einstandStk)>0)sub+=" · Einstand CHF "+kursText(v.einstandStk);
       if(ein>0&&(istLive(v)||v.mfx)){const diff=wert(v)-ein,p=diff/ein*100;
         extra='<div class="s" style="text-align:right;font-weight:700;white-space:nowrap;'+(diff<0?"color:#F87171;text-shadow:0 0 8px rgba(248,113,113,.7)":"color:#4ADE80;text-shadow:0 0 8px rgba(74,222,128,.7)")+'">'+sgnC(diff)+' · '+(p<0?"− ":"+ ")+nf2.format(Math.abs(Math.round(p*100)/100))+" %</div>";}
-      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0"><div class="t">'+esc(v.name)+(istLive(v)||(v.mfx&&v.mfxZeit)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
+      h+='<button class="item" data-act="editVerm" data-id="'+esc(v.id)+'"><div style="min-width:0;flex:1"><div class="t">'+esc(v.name)+(istLive(v)||(v.mfx&&v.mfxZeit)?' <span class="gold" style="font-size:11px;font-weight:600">LIVE</span>':'')+'</div><div class="s">'+sub+'</div></div><div style="flex:none;text-align:right;align-self:center"><div class="a">'+chf(wert(v))+'</div>'+extra+'</div></button>';
     });
     h+='</div>';
   });
