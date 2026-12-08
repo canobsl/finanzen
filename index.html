@@ -165,6 +165,17 @@ nav button.on{color:var(--gold)}
 .vers{scroll-margin-top:70px;border:1px solid transparent;transition:border-color .2s}
 .vers.lz{border-color:var(--gold)}
 .vers{cursor:pointer}
+.pl{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 72px);max-width:504px;margin:0 auto;background:rgba(28,31,38,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;z-index:9;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.pl-bar{height:3px;background:var(--line)}
+.pl-bar div{height:100%;width:0;background:var(--gold);transition:width .25s linear}
+.pl-in{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 12px}
+.pl-info{flex:1;min-width:0;background:none;border:none;text-align:left;color:var(--text);padding:4px 0;display:flex;flex-direction:column}
+.pl-t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-s{font-size:12px;color:var(--muted)}
+.pl-b{width:44px;height:44px;border:none;background:none;color:var(--text);display:flex;align-items:center;justify-content:center;border-radius:22px;flex:none}
+.pl-haupt{background:var(--gold);color:#07080B;width:46px;height:46px}
+.pl-x{color:var(--muted);width:36px}
+.mit-pl .app{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 .vers.wahl{border-color:var(--gold);background:rgba(77,155,255,.10);box-shadow:0 0 0 1px var(--gold)}
 .kor-ab{margin-top:12px;width:100%;height:46px;border:none;border-radius:14px;background:var(--gold);color:#07080B;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
 .kor-alle-wrap{position:sticky;top:8px;z-index:5}
@@ -218,6 +229,7 @@ nav button.on{color:var(--gold)}
 <div class="app" id="app"><div class="status" style="margin-top:40vh">Lädt…</div></div>
 <nav aria-label="Bereiche"><div class="in" id="nav"></div></nav>
 <div id="sheetRoot"></div>
+<div id="playerRoot"></div>
 <div id="toastRoot"></div>
 
 <script src="dhikr-audio.js" defer></script>
@@ -270,6 +282,10 @@ const ICON={
   play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
   stopp:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
   lz:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  pause:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  zur10:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,sans-serif">10</text></svg>',
+  vor10:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v4h-4"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,sans-serif">10</text></svg>',
+  x2:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   laut:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
   reset:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
   mond:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6z"/></svg>',
@@ -1027,7 +1043,7 @@ function stimmenLaden(){try{const vs=window.speechSynthesis?speechSynthesis.getV
 function stimme(){const vs=stimmenLaden();const ar=vs.filter(v=>/^ar/i.test(v.lang||""));
   return ar.find(v=>/maged|tarik|hamed|majed|male/i.test(v.name))||ar.find(v=>!/laila|mariam|zariyah|female|hoda|salma/i.test(v.name))||ar[0]||null;}
 const STIMM_TIPP="Kein Ton? Lautlos ausschalten und Lautstärke hoch. Stimme: Einstellungen → Bedienungshilfen → Lesen & Sprechen → Stimmen → Arabisch → Maged. Danach App ganz schliessen und neu öffnen.";
-function sprich(id){const d=DHIKR.find(x=>x.id===id);if(!d)return;
+function sprich(id){if(korSpielt){korSpielt=null;korMarkiere();}const d=DHIKR.find(x=>x.id===id);if(!d)return;
   const src=window.DHIKR_AUDIO&&DHIKR_AUDIO[d.id];
   if(src){tonAb(src,d.id);return;} /* echte Tondatei: spielt auch auf lautlos */
   const ss=window.speechSynthesis;
@@ -1051,7 +1067,10 @@ const RAMADAN=[["2027-02-08",29,1448],["2028-01-28",29,1449],["2029-01-16",29,14
 /* ---------- Gemeinsamer Ton-Spieler (echte Tondateien spielen auch auf lautlos) ---------- */
 function tonAb(src,key,onEnd,onErr){
   try{if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();}catch(e){}
-  if(!dhikrPlayer){dhikrPlayer=new Audio();dhikrPlayer.setAttribute("playsinline","");dhikrPlayer.preload="auto";}
+  if(!dhikrPlayer){dhikrPlayer=new Audio();dhikrPlayer.setAttribute("playsinline","");dhikrPlayer.preload="auto";
+    dhikrPlayer.addEventListener("pause",()=>{if(korSpielt&&!dhikrPlayer.ended){korSpielt.pause=true;playerBar();}});
+    dhikrPlayer.addEventListener("play",()=>{if(korSpielt){korSpielt.pause=false;playerBar();}});
+    dhikrPlayer.addEventListener("timeupdate",plFortschritt);}
   const p=dhikrPlayer;p.onended=null;p.onerror=null;p.pause();
   if(p.dataset.id!==key){p.src=src;p.dataset.id=key;}
   try{p.currentTime=0;}catch(e){}
@@ -1089,7 +1108,7 @@ function korSpringen(){if(!korZiel||korZiel.s!==korSure||!korMem[korSure])return
 function korName(n){return n+". "+SUREN[n-1][0];}
 function pad3(x){return String(x).padStart(3,"0");}
 function korGlobal(n,v){let g=0;for(let i=0;i<n-1;i++)g+=num(SUREN[i][2]);return g+v;}
-function korMarkiere(){korWahlDom();document.querySelectorAll(".vers.spielt").forEach(e=>e.classList.remove("spielt"));
+function korMarkiere(){korWahlDom();playerBar();document.querySelectorAll(".vers.spielt").forEach(e=>e.classList.remove("spielt"));
   if(korSpielt){const el=document.getElementById("v-"+korSpielt.v);if(el){el.classList.add("spielt");if(korSpielt.kette)el.scrollIntoView({block:"center",behavior:"smooth"});}}
   document.querySelectorAll("[data-act=korAlle]").forEach(b=>{b.innerHTML=korAlleText();});}
 function korAlleText(){if(korSpielt&&korSpielt.kette)return ICON.stopp+" Stopp · Vers "+korSpielt.v;
@@ -1104,6 +1123,33 @@ function korPlay(n,v,kette){korSpielt={s:n,v:v,kette:!!kette};if(kette&&korAuswa
   const url2="https://cdn.islamic.network/quran/audio/64/ar.alafasy/"+korGlobal(n,v)+".mp3";
   const fertig=()=>{if(korSpielt&&korSpielt.kette&&korSpielt.s===n&&v<num(SUREN[n-1][2]))korPlay(n,v+1,true);else{korSpielt=null;korMarkiere();}};
   tonAb(url1,"k"+n+":"+v,fertig,()=>tonAb(url2,"k2"+n+":"+v,fertig,()=>{korSpielt=null;korMarkiere();toast("Rezitation braucht Internet.");}));}
+/* Mini-Player unten: läuft weiter, auch in anderen Bereichen */
+function plFortschritt(){const el=document.getElementById("plFort");const p=dhikrPlayer;if(!el||!p||!korSpielt)return;
+  el.style.width=(p.duration>0?Math.min(100,p.currentTime/p.duration*100):0)+"%";}
+function playerBar(){const r=document.getElementById("playerRoot");if(!r)return;
+  if(!korSpielt){r.innerHTML="";document.body.classList.remove("mit-pl");korMedia();return;}
+  const s=SUREN[korSpielt.s-1],pause=!!korSpielt.pause;document.body.classList.add("mit-pl");
+  r.innerHTML='<div class="pl" role="region" aria-label="Koran-Player"><div class="pl-bar"><div id="plFort"></div></div><div class="pl-in">'+
+    '<button class="pl-info" data-act="plOeffnen" aria-label="Sure öffnen"><span class="pl-t">'+esc(s[0])+'</span><span class="pl-s">Vers '+korSpielt.v+' von '+s[2]+(korSpielt.kette?'':' · einzeln')+'</span></button>'+
+    '<button class="pl-b" data-act="plZurueck" aria-label="10 Sekunden zurück">'+ICON.zur10+'</button>'+
+    '<button class="pl-b pl-haupt" data-act="plPlay" aria-label="'+(pause?"Abspielen":"Pause")+'">'+(pause?ICON.play:ICON.pause)+'</button>'+
+    '<button class="pl-b" data-act="plVor" aria-label="10 Sekunden vor">'+ICON.vor10+'</button>'+
+    '<button class="pl-b pl-x" data-act="plStopp" aria-label="Stoppen und schliessen">'+ICON.x2+'</button></div></div>';
+  plFortschritt();korMedia();}
+function plPlay(){const p=dhikrPlayer;if(!p||!korSpielt)return;if(p.paused){const pr=p.play();if(pr&&pr.catch)pr.catch(()=>{});}else p.pause();}
+function plSprung(d){const p=dhikrPlayer;if(!p||!korSpielt)return;const n=korSpielt.s,v=korSpielt.v,k=korSpielt.kette;
+  if(d>0){if(p.duration>0&&p.currentTime+d<p.duration-0.3)p.currentTime+=d;else if(v<num(SUREN[n-1][2]))korPlay(n,v+1,k);else p.currentTime=Math.max(0,(p.duration||0)-0.2);}
+  else{if(p.currentTime>=3)p.currentTime=Math.max(0,p.currentTime+d);else if(v>1)korPlay(n,v-1,k);else p.currentTime=0;}}
+function korMedia(){const ms=navigator.mediaSession;if(!ms)return;try{
+  if(!korSpielt){ms.metadata=null;return;}
+  const s=SUREN[korSpielt.s-1];
+  if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:s[0]+" · Vers "+korSpielt.v,artist:"Mishary Alafasy",album:"Koran · LIDA",artwork:[{src:"icon.png",sizes:"512x512",type:"image/png"}]});
+  const h=(a,f)=>{try{ms.setActionHandler(a,f);}catch(e){}};
+  h("play",()=>plPlay());h("pause",()=>plPlay());h("stop",()=>korStopp());
+  h("seekbackward",()=>plSprung(-10));h("seekforward",()=>plSprung(10));
+  h("previoustrack",()=>{if(korSpielt&&korSpielt.v>1)korPlay(korSpielt.s,korSpielt.v-1,korSpielt.kette);});
+  h("nexttrack",()=>{if(korSpielt&&korSpielt.v<num(SUREN[korSpielt.s-1][2]))korPlay(korSpielt.s,korSpielt.v+1,korSpielt.kette);});
+}catch(e){}}
 function korStopp(){korSpielt=null;tonStopp();korMarkiere();}
 function viewKoran(){return korSure?viewSure(korSure):viewSurenListe();}
 function viewSurenListe(){const k=korS();const gel=Object.keys(k.gelesen).length;
@@ -1152,7 +1198,7 @@ let kursLek=null, kursQuiz=null, kursAudioStatus=0;
 function kursS(){return S.glaube.kurs;}
 function kursAudioLaden(){if(window.KURS_AUDIO||kursAudioStatus)return;kursAudioStatus=1;
   const s=document.createElement("script");s.src="kurs-audio.js";s.onerror=()=>{kursAudioStatus=0;};document.head.appendChild(s);}
-function kursTon(id){const src=window.KURS_AUDIO&&KURS_AUDIO[id];if(!src){kursAudioLaden();toast("Ton lädt noch. Gleich nochmals tippen.");return;}tonAb(src,"ku"+id);}
+function kursTon(id){if(korSpielt){korSpielt=null;korMarkiere();}const src=window.KURS_AUDIO&&KURS_AUDIO[id];if(!src){kursAudioLaden();toast("Ton lädt noch. Gleich nochmals tippen.");return;}tonAb(src,"ku"+id);}
 function silbe(i,v){return (i===0?(v==="i"?"إ":"أ"):KB[i][0])+VOKAL[v][0];}
 function silbeTr(i,v){return (i===0?"'":KB[i][3])+v;}
 function formen(i){const c=KB[i][0];return KB[i][5]?{iso:c,anf:c+"ـ",mit:"ـ"+c+"ـ",end:"ـ"+c}:{iso:c,anf:c,mit:"ـ"+c,end:"ـ"+c};}
@@ -1543,9 +1589,9 @@ document.addEventListener("click",ev=>{
   switch(a){
     case "bereich": bereich=k; try{localStorage.setItem("lida-bereich",k);}catch(e){} render(); window.scrollTo(0,0); if(k==="finanzen")fetchKurse(false); break;
     case "fitCheck": fitToggle(id); break;
-    case "relTab": if(korSpielt)korStopp(); relTab=k; render(); window.scrollTo(0,0); break;
-    case "korSure": if(korSpielt)korStopp(); korAuswahl=null; korSure=Number(k); render(); window.scrollTo(0,0); break;
-    case "korZurueck": if(korSpielt)korStopp(); korSure=null; render(); window.scrollTo(0,0); break;
+    case "relTab": relTab=k; render(); window.scrollTo(0,0); break;
+    case "korSure": korAuswahl=null; korSure=Number(k); render(); window.scrollTo(0,0); break;
+    case "korZurueck": korSure=null; render(); window.scrollTo(0,0); break;
     case "korWeiter": {const l=S.glaube.koran.lz; if(l){korSure=l.s; korZiel={s:l.s,v:l.v}; render(); window.scrollTo(0,0); korSpringen();}} break;
     case "korOpt": S.glaube.koran.opt[k]=!S.glaube.koran.opt[k]; save(); render(); break;
     case "korLz": korLzSetzen(Number(k)); break;
@@ -1554,9 +1600,14 @@ document.addEventListener("click",ev=>{
     case "korPlay": {const [n,v]=k.split(":").map(Number); if(korSpielt&&korSpielt.s===n&&korSpielt.v===v&&!korSpielt.kette){korStopp();} else korPlay(n,v,false);} break;
     case "korAlle": if(korSpielt&&korSpielt.kette)korStopp(); else korPlay(Number(k),korAuswahl&&korAuswahl.s===Number(k)?korAuswahl.v:1,true); break;
     case "korWahl": {const [n,v]=k.split(":").map(Number); korWaehle(n,v);} break;
+    case "plPlay": plPlay(); break;
+    case "plZurueck": plSprung(-10); break;
+    case "plVor": plSprung(10); break;
+    case "plStopp": korStopp(); break;
+    case "plOeffnen": if(korSpielt){const n=korSpielt.s,v=korSpielt.v; bereich="religion"; try{localStorage.setItem("lida-bereich","religion");}catch(e){} relTab="koran"; korSure=n; korZiel={s:n,v:v}; render(); window.scrollTo(0,0); korSpringen();} break;
     case "korAb": {const [n,v]=k.split(":").map(Number); korPlay(n,v,true);} break;
-    case "kursLek": tonStopp(); korSpielt=null; kursLek=k; kursQuiz=null; render(); window.scrollTo(0,0); break;
-    case "kursZurueck": tonStopp(); korSpielt=null; kursLek=null; kursQuiz=null; render(); window.scrollTo(0,0); break;
+    case "kursLek": kursLek=k; kursQuiz=null; render(); window.scrollTo(0,0); break;
+    case "kursZurueck": kursLek=null; kursQuiz=null; render(); window.scrollTo(0,0); break;
     case "kursTon": kursTon(k); break;
     case "kursStart": kursStart(); break;
     case "kursAntwort": kursAntwort(Number(k)); break;
