@@ -62,7 +62,7 @@ h2{font-size:15px;font-weight:600;margin:22px 0 10px}
 .empty{color:var(--muted);font-size:14px;padding:14px 0}
 .link{background:none;border:none;color:var(--gold);font-size:14px;font-weight:600;padding:8px 0;min-height:44px}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,14,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:10}
-nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;min-height:50px}
 nav button.on{color:var(--gold)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -127,6 +127,32 @@ nav button.on{color:var(--gold)}
 .zr.gross .zl{color:var(--text);font-weight:600;font-size:15px}
 .zr.gross .zn{font-size:22px;font-weight:700;color:var(--gold)}
 .zr.gross .zc{color:var(--gold)}
+.gebet{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid transparent;border-radius:18px;padding:14px 16px;margin-bottom:10px;text-align:left;min-height:64px}
+.gebet .nm{font-size:17px;font-weight:600}
+.gebet.on{background:rgba(74,222,128,.1);border-color:var(--green);box-shadow:0 0 16px rgba(74,222,128,.35)}
+.gebet.on .nm{color:#BBF7D0}
+.tick.gr{background:var(--green);border-color:var(--green);color:#07080B}
+.week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:11px;color:var(--muted)}
+.week7 span{padding:6px 0;border-radius:10px;line-height:1.5}
+.week7 b{font-size:14px;color:var(--text)}
+.week7 .g5{background:rgba(74,222,128,.14);box-shadow:0 0 0 1.5px var(--green)}
+.week7 .g5 b{color:#BBF7D0}
+.week7 .g1{background:var(--card2)}
+.week7 .heute{outline:2px solid var(--gold);outline-offset:-2px}
+.ar{font-size:24px;line-height:1.8;margin-top:10px;text-align:right;font-family:"Geeza Pro","Damascus","Noto Naskh Arabic",serif;color:#E6F1FF}
+.zaehl{flex:1;height:56px;border-radius:16px;border:none;background:var(--gold);color:#07080B;font-size:20px;font-weight:800;margin-right:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums}
+.zaehl.ok{background:var(--green)}
+.cal .d.rd{height:46px;flex-direction:column;line-height:1.1;font-size:15px;font-weight:600}
+.cal .d.rd small{font-size:9px;font-weight:400;color:var(--muted)}
+.kompass{position:relative;width:240px;height:240px;margin:6px auto 0;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,#10131A 0%,#0B0D12 70%)}
+.rose{position:absolute;inset:0;transition:transform .15s linear}
+.rose span{position:absolute;font-size:14px;font-weight:700;color:var(--muted)}
+.rose .n{top:8px;left:50%;transform:translateX(-50%);color:#F87171}
+.rose .s{bottom:8px;left:50%;transform:translateX(-50%)}
+.rose .o{right:10px;top:50%;transform:translateY(-50%)}
+.rose .w{left:10px;top:50%;transform:translateY(-50%)}
+.pfeil{position:absolute;left:50%;top:50%;width:40px;height:150px;margin:-75px 0 0 -20px;transition:transform .15s linear}
+.kaaba-dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:3px;background:#E6F1FF}
 .check{width:24px;height:24px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 </style>
 </head>
@@ -143,7 +169,7 @@ nav button.on{color:var(--gold)}
 /* ---------- Helfer ---------- */
 const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
-const TYPEN={job:"Lohn (Job)",haare:"Haare schneiden",trading:"Trading",sonstiges:"Business",gesamt:"Monatstotal"};
+const TYPEN={job:"Lohn",haare:"Uppercutfades",trading:"Trading",sonstiges:"Business",gesamt:"Monatstotal"};
 const KATS={fluessig:"Flüssig",notgroschen:"Notgroschen",krypto:"Krypto",gold:"Gold",boerse:"Eigenkapital, Trading & Aktien"};
 const KAT_FARBE={fluessig:"#4D9BFF",notgroschen:"#4ADE80",krypto:"#FB923C",gold:"#FACC15",boerse:"#A78BFA"};
 const nf=new Intl.NumberFormat("de-CH",{maximumFractionDigits:0});
@@ -182,6 +208,9 @@ const ICON={
   tick:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>',
   links:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
   rechts:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  laut:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  reset:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  mond:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6z"/></svg>',
   plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   scissors:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>',
@@ -190,7 +219,7 @@ const ICON={
 };
 
 /* ---------- Daten ---------- */
-const LEER={v:1,settings:{lohn:4932,usdChf:0.81,sparzielName:"Notgroschen",sparziel:5000,haarPreis:0},
+const LEER={v:1,settings:{lohn:0,usdChf:0.81,sparzielName:"Notgroschen",sparziel:5000,haarPreis:0},
   fixkosten:[],einnahmen:[],vermoegen:[],trading:[],rechnungen:[],
   fitness:{name:"Ganzkörper",plan:[
     {id:"u1",name:"Liegestütze",wdh:"3 × 12",pause:"60 s",bild:"liegestuetz"},
@@ -198,7 +227,8 @@ const LEER={v:1,settings:{lohn:4932,usdChf:0.81,sparzielName:"Notgroschen",sparz
     {id:"u3",name:"Plank",wdh:"3 × 45 Sek.",pause:"45 s",bild:"plank"},
     {id:"u4",name:"Ausfallschritte",wdh:"3 × 10 pro Bein",pause:"60 s",bild:"ausfall"}],log:{}},
   ernaehrung:{ziel:{kcal:2400,protein:150,wasser:8,liter:2},tage:{}},
-  nofap:{tage:{}}};
+  nofap:{tage:{}},
+  glaube:{gebete:{},dhikr:{},fasten:{}}};
 let S=null;           // aktueller Datenstand
 let tab="uebersicht";
 let bereich="finanzen"; try{bereich=localStorage.getItem("lida-bereich")||"finanzen";}catch(e){}
@@ -221,6 +251,8 @@ function normalize(d){
   if(!obj(o.ernaehrung.tage))o.ernaehrung.tage={};
   if(!obj(o.nofap))o.nofap={tage:{}};
   if(!obj(o.nofap.tage))o.nofap.tage={};
+  if(!obj(o.glaube))o.glaube={};
+  ["gebete","dhikr","fasten"].forEach(k=>{if(!obj(o.glaube[k]))o.glaube[k]={};});
   return o;
 }
 
@@ -309,7 +341,7 @@ async function holeJson(url){
   finally{clearTimeout(t);}
 }
 async function fetchKurse(force){
-  mfxHole(force);
+  mfxHole(false);
   const syms={};S.vermoegen.filter(istLive).forEach(v=>{syms[coinId(v.coin)]=String(v.coin).trim().toUpperCase();});
   const ids=Object.keys(syms);
   if(!ids.length||kursLaedt)return;
@@ -367,10 +399,11 @@ async function mfxJson(pfad,params){
 }
 async function mfxHole(force){
   if(!mfxAktiv()||mfxLaedt)return;
-  if(!force&&Date.now()-mfxLetzter<300000)return;
-  if(!navigator.onLine){mfxStatus="Offline";return;}
-  mfxLaedt=true; mfxLetzter=Date.now();
   const d=mfxDaten();
+  // Myfxbook nur alle 15 Minuten abfragen (sonst sperrt Myfxbook zu viele Abrufe)
+  if(!force&&Date.now()-num(d.letzter)<900000)return;
+  if(!navigator.onLine){mfxStatus="Offline";return;}
+  mfxLaedt=true; mfxLetzter=Date.now(); d.letzter=mfxLetzter; mfxSpeichern(d);
   try{
     let r=null;
     if(d.session){try{r=await mfxJson("get-my-accounts.json",{session:d.session});}catch(e){r=null;}}
@@ -386,13 +419,20 @@ async function mfxHole(force){
     S.vermoegen.forEach(v=>{if(!v.mfx)return;const a=mfxKonten.find(x=>x.id===String(v.mfx));if(!a)return;
       v.betrag=Math.round(mfxInChf(a.equity,a.waehrung)*100)/100; v.mfxZeit=jetzt; v.mfxOrig=a.equity; v.mfxWhg=a.waehrung; n++;});
     mfxStatus="Verbunden · "+mfxKonten.length+" Konto"+(mfxKonten.length===1?"":"en")+" gefunden";
+    d.fehler=""; d.ok=jetzt; mfxSpeichern(d);
     if(n)save();
   }catch(e){
     const m=String(e&&e.message||"");
-    mfxStatus=m.startsWith("login:")?"Myfxbook meldet: "+m.slice(6):"Myfxbook nicht erreichbar (evtl. blockiert Myfxbook Abfragen aus Web-Apps)";
+    d.fehler=m.startsWith("login:")?mfxGrund(m.slice(6)):"Myfxbook nicht erreichbar";
+    mfxStatus=d.fehler; mfxSpeichern(d);
   }
   mfxLaedt=false; render(); if(sheetState&&sheetState.mfxSheet)drawSheet();
 }
+function mfxGrund(m){const t=String(m).toLowerCase();
+  if(t.includes("session"))return "Sitzung abgelaufen, neuer Versuch später";
+  if(t.includes("limit")||t.includes("too many")||t.includes("max"))return "Zu viele Abrufe, Myfxbook wartet kurz";
+  if(t.includes("password")||t.includes("email")||t.includes("credentials")||t.includes("invalid"))return "Login falsch, bitte in Einstellungen prüfen";
+  return "Myfxbook: "+m;}
 function mfxInChf(betrag,whg){return whg==="USD"?usd2chf(betrag):whg==="EUR"?num(betrag)*num(S.settings.eurChf||0.94):num(betrag);}
 function formMfx(){
   const d=mfxDaten();
@@ -413,11 +453,11 @@ function render(){
   renderNav();
   const app=document.getElementById("app");
   if(!S){app.innerHTML='<div class="status" style="margin-top:40vh">Lädt…</div>';return;}
-  const titel={finanzen:"Finanzen",fitness:"Fitness",ernaehrung:"Ernährung",nofap:"No-Fap"};
+  const titel={finanzen:"Finanzen",fitness:"Fitness",religion:"Religion",ernaehrung:"Ernährung",nofap:"No-Fap"};
   if(!(bereich in titel))bereich="finanzen";
   let h='<div class="top"><div class="brand"><span class="logo"><img src="icon.png" alt="LIDA Logo"></span><div><div class="lida">LIDA</div><div class="sub">'+titel[bereich]+'</div></div></div><button class="iconbtn" data-act="settings" aria-label="Einstellungen und Backup">'+ICON.gear+'</button></div>';
   if(bereich==="finanzen"){
-    const t=[["uebersicht","Übersicht"],["einnahmen","Einnahmen"],["vermoegen","Vermögen"],["trading","Trading"]];
+    const t=[["uebersicht","Übersicht"],["vermoegen","Vermögen"],["einnahmen","Einnahmen"],["trading","Trading"]];
     h+='<div class="chips" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible">'+t.map(([k,l])=>'<button style="padding:0 4px" class="chip'+(tab===k?" on":"")+'" data-act="tab" data-k="'+k+'"'+(tab===k?' aria-current="page"':'')+'>'+l+'</button>').join("")+'</div>';
     if(tab==="uebersicht")h+=viewUebersicht();
     else if(tab==="einnahmen")h+=viewEinnahmen();
@@ -425,12 +465,13 @@ function render(){
     else h+=viewTrading();
   }
   else if(bereich==="fitness")h+=viewFitness();
+  else if(bereich==="religion")h+=viewReligion();
   else if(bereich==="ernaehrung")h+=viewErnaehrung();
   else h+=viewNofap();
   app.innerHTML=h;
 }
 function renderNav(){
-  const t=[["finanzen","Finanzen",ICON.chart],["fitness","Fitness",ICON.dumbbell],["ernaehrung","Ernährung",ICON.apple],["nofap","No-Fap",ICON.shield]];
+  const t=[["finanzen","Finanzen",ICON.chart],["fitness","Fitness",ICON.dumbbell],["religion","Religion",ICON.mond],["ernaehrung","Ernährung",ICON.apple],["nofap","No-Fap",ICON.shield]];
   document.getElementById("nav").innerHTML=t.map(([k,l,i])=>'<button data-act="bereich" data-k="'+k+'" class="'+(bereich===k?"on":"")+'"'+(bereich===k?' aria-current="page"':'')+'>'+i+l+'</button>').join("");
 }
 function head(sub,title,btns){return '<div class="head"><div><div class="sub">'+sub+'</div><h1>'+title+'</h1></div><div style="display:flex;gap:8px">'+(btns||"")+'</div></div>';}
@@ -461,14 +502,14 @@ function viewUebersicht(){
   h+='</div></div>';
   // Budget
   h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="zs">'+
-    zeile("Lohn (Job)",lohn,{vz:1,farbe:1})+
-    zeile("Fixkosten ("+S.fixkosten.length+")",-fix,{vz:1})+
-    (ein.haare?zeile("Haare schneiden",ein.haare,{vz:1,farbe:1}):'')+
+    zeile("Lohn",lohn,{vz:1,farbe:1})+
+    zeile("Fixkosten",-fix,{vz:1})+
+    (ein.haare?zeile("Uppercutfades",ein.haare,{vz:1,farbe:1}):'')+
     (ein.trading?zeile("Trading-Einnahmen",ein.trading,{vz:1,farbe:1}):'')+
     (ein.sonst?zeile("Business sonstiges",ein.sonst,{vz:1,farbe:1}):'')+
     zeile("Netto "+MONATE_LANG[d.getMonth()],uebrig,{gross:1})+'</div></div>';
   // Sparziel + Trading
-  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+(S.vermoegen.some(v=>v.kategorie==="notgroschen")?chf(standAnz)+' von '+chf(ziel):'Konto unter Vermögen mit Kategorie Notgroschen anlegen')+'</div></button>'+
+  h+='<div class="grid2" style="margin-bottom:12px"><button class="mini'+(ok?" ziel-ok":"")+'" data-act="sparziel"><div class="row"><div class="sub">'+esc(S.settings.sparzielName)+'</div>'+(ok?'<span class="check" aria-label="Ziel erreicht">'+ICON.check+'</span>':'')+'</div><div class="v'+(ok?" pos":"")+'">'+(ok?"Erreicht":Math.round(pz)+"%")+'</div><div class="bar"><div style="width:'+pz.toFixed(1)+'%'+(ok?";background:var(--green)":"")+'"></div></div><div class="sub" style="margin-top:6px">'+(S.vermoegen.some(v=>v.kategorie==="notgroschen")?chf(standAnz)+' von<br>'+chf(ziel):'Konto unter Vermögen mit Kategorie Notgroschen anlegen')+'</div></button>'+
      '<button class="mini" data-act="tab" data-k="trading"><div class="sub">Trading PnL</div><div class="v '+(tr.totalChf<0?"neg":"pos")+'">'+sgnC(tr.totalChf)+'</div><div class="sub" style="margin-top:6px">alles in CHF umgerechnet</div></button></div>';
   // Rechnungen
   const offen=S.rechnungen.filter(r=>!r.bezahlt).sort((a,b)=>String(a.faellig).localeCompare(String(b.faellig)));
@@ -502,8 +543,9 @@ function viewEinnahmen(){
   const avg=voll.length?voll.reduce((a,m)=>a+m.total,0)/voll.length:0;
   let h=head("Monat für Monat","Einnahmen",'<button class="iconbtn primary" data-act="add" aria-label="Neue Einnahme">'+ICON.plus+'</button>');
   h+='<div class="chips" id="jahrChips">'+js.slice().reverse().map(y=>'<button class="chip'+(y===jahr?" on":"")+'" data-act="jahr" data-k="'+y+'">'+y+'</button>').join("")+'</div>';
-  h+='<div class="card"><div class="grid3" style="font-size:12px"><div><div class="muted">Total '+jahr+'</div><div class="b" style="font-size:17px;margin-top:2px">'+chf(total)+'</div></div><div><div class="muted">Ø pro Monat</div><div class="b" style="font-size:17px;margin-top:2px">'+(voll.length?chf(avg):"–")+'</div></div><div><div class="muted">Monate</div><div class="b" style="font-size:17px;margin-top:2px">'+ms.filter((m,i)=>hatEintraege(jahr,i)).length+'</div></div></div></div>';
-  if(jahr===jetzt.getFullYear())h+='<div class="grid3" style="margin-bottom:12px"><button class="quick" data-act="quick" data-k="haare">'+ICON.scissors+'Haarschnitt</button><button class="quick" data-act="quick" data-k="trading">'+ICON.up+'Trading +</button><button class="quick" data-act="quick" data-k="job">'+ICON.cash+'Lohn</button></div>';
+  const kz='style="text-align:center;min-width:0"', kl='class="muted" style="font-size:11px"', kv='class="b" style="font-size:14px;margin-top:3px;white-space:nowrap"';
+  h+='<div class="card"><div style="display:grid;grid-template-columns:1.25fr 1.25fr .7fr;gap:6px"><div '+kz+'><div '+kl+'>Total '+jahr+'</div><div '+kv+'>'+chf(total)+'</div></div><div '+kz+'><div '+kl+'>Ø pro Monat</div><div '+kv+'>'+(voll.length?chf(avg):"–")+'</div></div><div '+kz+'><div '+kl+'>Monate</div><div '+kv+'>'+ms.filter((m,i)=>hatEintraege(jahr,i)).length+'</div></div></div></div>';
+  if(jahr===jetzt.getFullYear())h+='<div class="grid3" style="margin-bottom:12px"><button class="quick" data-act="quick" data-k="haare">'+ICON.scissors+'Uppercutfades</button><button class="quick" data-act="quick" data-k="trading">'+ICON.up+'Trading +</button><button class="quick" data-act="quick" data-k="job">'+ICON.cash+'Lohn</button></div>';
   h+='<div class="list">';
   let any=false;
   for(let i=11;i>=0;i--){
@@ -551,7 +593,7 @@ function viewVermoegen(){
         const kv=kursVon(v);
         sub=nf4.format(num(v.menge))+" "+esc(String(v.coin).toUpperCase())+(kv?(v.kategorie==="gold"?" · 1 Unze = ":" · 1 = ")+"CHF "+kursText(kv.chf):" · Kurs nicht gefunden");
       }else if(v.mfx){
-        sub="Myfxbook · "+(v.mfxZeit?(v.mfxWhg&&v.mfxWhg!=="CHF"?esc(v.mfxWhg)+" "+nf2.format(num(v.mfxOrig))+" · ":"")+"Stand "+zeitText(v.mfxZeit):"noch kein Stand")+(mfxStatus&&!mfxStatus.startsWith("Verbunden")?' · <span class="neg">Abruf fehlgeschlagen</span>':'');
+        sub="Myfxbook · "+(v.mfxZeit?(v.mfxWhg&&v.mfxWhg!=="CHF"?esc(v.mfxWhg)+" "+nf2.format(num(v.mfxOrig))+" · ":"")+"Stand "+zeitText(v.mfxZeit):"noch kein Stand")+(function(){const f=mfxDaten().fehler;if(!f)return "";const alt=!v.mfxZeit||Date.now()-v.mfxZeit>3600000;return alt?' · <span class="neg">'+esc(f)+'</span>':"";})();
       }else{
         sub=(v.notiz?esc(v.notiz)+' · ':'')+(v.aktualisiert?"Stand "+fmtDate(v.aktualisiert):"");
       }
@@ -731,6 +773,169 @@ function viewNofap(){
   return h;
 }
 
+/* ---------- Religion: Gebete, Dhikr, Ramadan, Qibla ---------- */
+let relTab="gebete";
+const GEBETE=[["fajr","Fajr","Morgengebet"],["dhuhr","Dhuhr","Mittagsgebet"],["asr","Asr","Nachmittagsgebet"],["maghrib","Maghrib","Abendgebet"],["isha","Isha","Nachtgebet"]];
+function gebeteHeute(k){const l=S.glaube.gebete[k||today()];return Array.isArray(l)?l:[];}
+
+function viewReligion(){
+  const t=[["gebete","Gebete"],["dhikr","Dhikr"],["ramadan","Ramadan"],["qibla","Qibla"]];
+  let h='<div class="chips" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible">'+t.map(([k,l])=>'<button style="padding:0 4px" class="chip'+(relTab===k?" on":"")+'" data-act="relTab" data-k="'+k+'"'+(relTab===k?' aria-current="page"':'')+'>'+l+'</button>').join("")+'</div>';
+  if(relTab==="dhikr")return h+viewDhikr();
+  if(relTab==="ramadan")return h+viewRamadan();
+  if(relTab==="qibla")return h+viewQibla();
+  return h+viewGebete();
+}
+
+// Gebete
+function viewGebete(){
+  const erl=gebeteHeute(); const n=GEBETE.filter(g=>erl.includes(g[0])).length; const alle=n===5;
+  let h=head("Heute, "+fmtDate(today()),"Gebete","");
+  h+='<div class="card'+(alle?" ziel-ok":"")+'"><div class="row"><span class="b">'+(alle?"Alle 5 Gebete erledigt":"Gebete heute")+'</span>'+(alle?'<span class="check" aria-hidden="true">'+ICON.check+'</span>':'<span class="gold b">'+n+' von 5</span>')+'</div><div class="bar"><div style="width:'+(n*20)+'%'+(alle?";background:var(--green)":"")+'"></div></div></div>';
+  GEBETE.forEach(([k,name,de])=>{const on=erl.includes(k);
+    h+='<button class="gebet'+(on?" on":"")+'" data-act="gebet" data-k="'+k+'" aria-pressed="'+on+'"><span><span class="nm">'+name+'</span><span class="sub" style="display:block;margin-top:2px">'+de+'</span></span><span class="tick'+(on?" gr":"")+'">'+ICON.tick+'</span></button>';});
+  // letzte 7 Tage
+  let wk="";for(let i=6;i>=0;i--){const k=addTage(today(),-i);const z=gebeteHeute(k).length;const d=new Date(k+"T12:00:00");
+    wk+='<span class="'+(z>=5?"g5":z?"g1":"")+(i===0?" heute":"")+'">'+WT[(d.getDay()+6)%7]+'<br><b>'+z+'</b></span>';}
+  h+='<div class="card"><div class="sub">Letzte 7 Tage</div><div class="week7">'+wk+'</div></div>';
+  return h;
+}
+
+// Dhikr (Quellen: Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, Ibn Majah, Quran)
+const DHIKR=[
+  {id:"subhanallah",ziel:33,ar:"سُبْحَانَ اللَّهِ",tr:"Subhanallah",de:"Gepriesen sei Allah.",fuer:"Nach jedem Gebet 33×, zusammen mit Alhamdulillah und Allahu Akbar. Laut Hadith werden die Sünden vergeben, selbst wenn sie so viel wären wie der Schaum des Meeres.",q:"Muslim"},
+  {id:"alhamdulillah",ziel:33,ar:"الْحَمْدُ لِلَّهِ",tr:"Alhamdulillah",de:"Alles Lob gebührt Allah.",fuer:"Dankbarkeit. Allah sagt: Wenn ihr dankbar seid, werde Ich euch mehr geben (Quran 14:7). Gut für Zufriedenheit und mehr Segen.",q:"Muslim · Quran 14:7"},
+  {id:"allahuakbar",ziel:34,ar:"اللَّهُ أَكْبَرُ",tr:"Allahu Akbar",de:"Allah ist der Grösste.",fuer:"Nach dem Gebet 34× (zusammen 100). Gibt Kraft und erinnert daran, dass keine Sorge grösser ist als Allah.",q:"Muslim"},
+  {id:"istighfar",ziel:100,ar:"أَسْتَغْفِرُ اللَّهَ",tr:"Astaghfirullah",de:"Ich bitte Allah um Vergebung.",fuer:"Für Rizq: Im Quran (71:10–12) folgen auf die Bitte um Vergebung Regen, Vermögen und Kinder. Der Prophet ﷺ sprach es über 70× am Tag. Bringt Erleichterung aus Sorgen.",q:"Quran 71:10–12 · Bukhari"},
+  {id:"rizq",ziel:1,ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",tr:"Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan",de:"O Allah, ich bitte Dich um nützliches Wissen, gute (halal) Versorgung und angenommene Taten.",fuer:"Für Rizq: Der Prophet ﷺ sagte das jeden Morgen nach dem Fajr-Gebet.",q:"Ibn Majah"},
+  {id:"halal",ziel:1,ar:"اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",tr:"Allahumma-kfini bi halalika 'an haramik, wa aghnini bi fadlika 'amman siwak",de:"O Allah, lass mir Dein Erlaubtes genügen statt des Verbotenen, und mach mich durch Deine Gunst unabhängig von allen ausser Dir.",fuer:"Für Rizq und gegen Schulden: Laut Hadith hilft dieses Bittgebet, selbst eine Schuld so gross wie ein Berg zu begleichen.",q:"Tirmidhi"},
+  {id:"bismillah",ziel:3,ar:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",tr:"Bismillahilladhi la yadurru ma'a smihi shay'un fil-ardi wa la fis-sama'i wa huwas-sami'ul-'alim",de:"Im Namen Allahs, mit dessen Namen nichts auf der Erde und im Himmel schaden kann, und Er ist der Allhörende, der Allwissende.",fuer:"Schutz: Wer es morgens und abends 3× sagt, dem schadet laut Hadith nichts Plötzliches.",q:"Abu Dawud · Tirmidhi"},
+  {id:"audhu",ziel:3,ar:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",tr:"A'udhu bi kalimatillahit-tammati min sharri ma khalaq",de:"Ich suche Zuflucht bei den vollkommenen Worten Allahs vor dem Übel dessen, was Er erschaffen hat.",fuer:"Schutz: Abends 3× oder an einem neuen Ort. Laut Hadith schadet einem dort nichts, bis man weiterzieht.",q:"Muslim"},
+  {id:"hasbiyallah",ziel:7,ar:"حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",tr:"Hasbiyallahu la ilaha illa huwa, 'alayhi tawakkaltu wa huwa rabbul-'arshil-'azim",de:"Allah genügt mir. Es gibt keinen Gott ausser Ihm. Auf Ihn vertraue ich, und Er ist der Herr des gewaltigen Throns.",fuer:"Schutz und Seelenfrieden: Morgens und abends 7×. Allah genügt einem bei allem, was einen bekümmert.",q:"Abu Dawud · Quran 9:129"},
+  {id:"tahlil",ziel:100,ar:"لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",tr:"La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",de:"Es gibt keinen Gott ausser Allah, allein, ohne Partner. Ihm gehört die Herrschaft und das Lob, und Er hat Macht über alles.",fuer:"Schutz: 100× am Tag schützt laut Hadith den ganzen Tag vor dem Shaytan, dazu 100 gute Taten und 100 vergebene Sünden.",q:"Bukhari · Muslim"},
+  {id:"subhanallahwabihamdihi",ziel:100,ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",tr:"Subhanallahi wa bihamdihi",de:"Gepriesen sei Allah und alles Lob gebührt Ihm.",fuer:"100× am Tag: Laut Hadith werden die Sünden vergeben, auch wenn sie so viel sind wie der Schaum des Meeres.",q:"Bukhari · Muslim"},
+  {id:"hawqala",ziel:33,ar:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",tr:"La hawla wa la quwwata illa billah",de:"Es gibt keine Macht und keine Kraft ausser bei Allah.",fuer:"Kraft in schweren Zeiten. Laut Hadith ist es ein Schatz aus den Schätzen des Paradieses.",q:"Bukhari · Muslim"},
+  {id:"yunus",ziel:1,ar:"لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",tr:"La ilaha illa anta subhanaka inni kuntu minaz-zalimin",de:"Es gibt keinen Gott ausser Dir. Gepriesen seist Du. Ich war einer der Unrecht Tuenden.",fuer:"Bei Sorgen und Not: Das Bittgebet von Prophet Yunus im Bauch des Wals. Laut Hadith wird es erhört.",q:"Tirmidhi · Quran 21:87"},
+  {id:"hayyu",ziel:1,ar:"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",tr:"Ya Hayyu ya Qayyum, bi rahmatika astaghith",de:"O Lebendiger, o Beständiger, bei Deiner Barmherzigkeit suche ich Hilfe.",fuer:"Seelenfrieden: Der Prophet ﷺ sagte es, wenn ihn etwas bedrückte.",q:"Tirmidhi"},
+  {id:"salawat",ziel:10,ar:"اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ",tr:"Allahumma salli 'ala Muhammadin wa 'ala ali Muhammad",de:"O Allah, segne Muhammad und die Familie Muhammads.",fuer:"Wer den Propheten ﷺ einmal segnet, den segnet Allah laut Hadith 10×. Nimmt Sorgen und vergibt Sünden.",q:"Muslim · Tirmidhi"}
+];
+function dhikrStand(id){const t=S.glaube.dhikr[today()];return t&&num(t[id])||0;}
+function viewDhikr(){
+  let h=head("Heute, "+fmtDate(today()),"Dhikr","");
+  const fertig=DHIKR.filter(d=>dhikrStand(d.id)>=d.ziel).length;
+  h+='<div class="card"><div class="row"><span class="b">Heute erledigt</span><span class="gold b">'+fertig+' von '+DHIKR.length+'</span></div><div class="sub" style="margin-top:6px">Auf den grossen Knopf tippen zum Zählen. Jeden Tag startet es neu. Lautsprecher = Aussprache anhören.</div></div>';
+  DHIKR.forEach(d=>{const n=dhikrStand(d.id), ok=n>=d.ziel;
+    h+='<div class="card dk'+(ok?" ziel-ok":"")+'">'+
+      '<div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><div class="b" style="font-size:17px">'+esc(d.tr)+'</div></div>'+
+      '<button class="iconbtn" data-act="sprich" data-k="'+d.id+'" aria-label="Aussprache anhören">'+ICON.laut+'</button></div>'+
+      '<div class="ar" lang="ar" dir="rtl">'+d.ar+'</div>'+
+      '<div style="font-size:14px;margin-top:8px">'+esc(d.de)+'</div>'+
+      '<div class="sub" style="margin-top:6px;line-height:1.45"><b style="color:var(--gold2)">Wofür:</b> '+esc(d.fuer)+'</div>'+
+      '<div class="sub" style="margin-top:4px;font-size:11px">Quelle: '+esc(d.q)+'</div>'+
+      '<div class="row" style="margin-top:12px"><button class="zaehl'+(ok?" ok":"")+'" data-act="zaehl" data-k="'+d.id+'">'+(ok?ICON.tick+' ':'')+n+' / '+d.ziel+'</button><button class="iconbtn" data-act="zaehl0" data-k="'+d.id+'" aria-label="Zähler zurücksetzen">'+ICON.reset+'</button></div></div>';});
+  h+='<div class="status">Die Stimme ist eine Computerstimme deines iPhones. Sie hilft beim Aussprechen, ersetzt aber keinen Lehrer.</div>';
+  return h;
+}
+function zaehle(id){const d=DHIKR.find(x=>x.id===id);if(!d)return;const k=today();const t=S.glaube.dhikr[k]||(S.glaube.dhikr[k]={});
+  t[id]=num(t[id])+1; save(); render(); if(t[id]===d.ziel){toast(d.tr+": geschafft");try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}}
+// Aussprache: arabische Männerstimme des iPhones (z.B. "Maged"), etwas langsamer
+function stimme(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const ar=vs.filter(v=>/^ar/i.test(v.lang));
+  return ar.find(v=>/maged|tarik|hamed|majed|male/i.test(v.name))||ar.find(v=>!/laila|mariam|zariyah|female|hoda|salma/i.test(v.name))||ar[0]||null;}
+function sprich(id){const d=DHIKR.find(x=>x.id===id);if(!d)return;
+  if(!window.speechSynthesis){toast("Sprachausgabe auf diesem Gerät nicht verfügbar");return;}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(d.ar);u.lang="ar-SA";const v=stimme();if(v)u.voice=v;u.rate=0.75;u.pitch=0.85;
+  speechSynthesis.speak(u);
+  if(!v)toast("Keine arabische Stimme gefunden: iPhone-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Arabisch (Maged) laden");}
+try{if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};}catch(e){}
+
+// Ramadan: voraussichtliche Daten (Umm-al-Qura-Kalender), je nach Mondsichtung ±1 Tag
+const RAMADAN=[["2027-02-08",29,1448],["2028-01-28",29,1449],["2029-01-16",29,1450],["2030-01-05",30,1451],["2030-12-26",29,1452],["2031-12-16",29,1453],["2032-12-04",30,1454],["2033-11-23",30,1455],["2034-11-12",30,1456],["2035-11-01",30,1457],["2036-10-21",29,1458],["2037-10-10",30,1459],["2038-09-30",29,1460],["2039-09-19",30,1461],["2040-09-08",29,1462],["2041-08-28",30,1463],["2042-08-17",30,1464],["2043-08-06",30,1465],["2044-07-26",29,1466],["2045-07-16",29,1467],["2046-07-05",30,1468]];
+let ramIdx=null;
+function ramAktuell(){const t=today();let i=RAMADAN.findIndex(r=>addTage(r[0],30)>t);return i<0?RAMADAN.length-1:i;}
+function viewRamadan(){
+  if(ramIdx===null)ramIdx=ramAktuell();
+  const [start,tage,hj]=RAMADAN[ramIdx]; const t0=today(); const ende=addTage(start,tage-1);
+  const d0=new Date(start+"T12:00:00");
+  let h=head("Hijri-Jahr "+hj,"Ramadan "+d0.getFullYear(),"");
+  const bis=Math.round((new Date(start+"T12:00:00")-new Date(t0+"T12:00:00"))/864e5);
+  let gef=0;for(let i=0;i<30;i++)if(S.glaube.fasten[addTage(start,i)])gef++;
+  const alle=gef>=tage;
+  h+='<div class="card'+(alle?" ziel-ok":"")+'" style="text-align:center"><div class="sub">'+(bis>0?"Ramadan beginnt in":t0<=ende?"Ramadan läuft · Tag":"Ramadan vorbei")+'</div>'+
+    '<div class="serie">'+(bis>0?bis:t0<=ende?(1-bis):gef)+'</div><div style="font-size:15px;margin-top:4px">'+(bis>0?(bis===1?"Tag":"Tagen"):t0<=ende?"von "+tage:"Tage gefastet")+'</div>'+
+    '<div class="sub" style="margin-top:10px">Voraussichtlich '+fmtDate(start)+' bis '+fmtDate(ende)+' ('+tage+' Tage)<br>Je nach Mondsichtung ±1 Tag</div>'+
+    '<div class="row sub" style="margin-top:12px"><span>Gefastet</span><span>'+gef+' von '+tage+'</span></div><div class="bar"><div style="width:'+Math.min(100,gef/tage*100).toFixed(0)+'%;background:var(--green)"></div></div></div>';
+  h+='<div class="card"><div class="row"><button class="iconbtn" data-act="ramJahr" data-k="-1" aria-label="Vorheriges Jahr"'+(ramIdx<=0?' disabled style="opacity:.3"':'')+'>'+ICON.links+'</button><span class="b">30 Tage abhaken</span><button class="iconbtn" data-act="ramJahr" data-k="1" aria-label="Nächstes Jahr"'+(ramIdx>=RAMADAN.length-1?' disabled style="opacity:.3"':'')+'>'+ICON.rechts+'</button></div><div class="cal">';
+  for(let i=0;i<30;i++){const k=addTage(start,i);const on=!!S.glaube.fasten[k];const zuk=k>t0;const d=new Date(k+"T12:00:00");
+    const lbl=(i+1)+'<small>'+d.getDate()+'.'+(d.getMonth()+1)+'.</small>';
+    if(zuk)h+='<span class="d fut rd">'+lbl+'</span>';
+    else h+='<button class="d rd'+(on?" ok":"")+(k===t0?" heute":"")+'" data-act="fasten" data-k="'+k+'" aria-label="Tag '+(i+1)+(on?", gefastet":"")+'">'+lbl+'</button>';}
+  h+='</div><div class="sub" style="margin-top:10px">Grosse Zahl = Ramadan-Tag, klein = Datum. Tage kannst du erst abhaken, wenn sie da sind.'+(tage===29?' Tag 30 nur, falls der Ramadan 30 Tage hat.':'')+'</div></div>';
+  h+='<h2>Die nächsten 20 Jahre</h2><div class="list">';
+  RAMADAN.forEach((r,i)=>{const d=new Date(r[0]+"T12:00:00");
+    h+='<button class="item" data-act="ramWahl" data-k="'+i+'"><div><div class="t">'+(i===ramIdx?'<span class="gold">● </span>':'')+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="s">ab ca. '+fmtDate(r[0])+' · '+r[1]+' Tage · '+r[2]+' n. H.</div></div><div class="a sub">'+(function(){let g=0;for(let j=0;j<30;j++)if(S.glaube.fasten[addTage(r[0],j)])g++;return g?g+" ✓":"";})()+'</div></button>';});
+  h+='</div><div class="status">Daten nach dem Umm-al-Qura-Kalender. Der genaue Beginn hängt von der Mondsichtung ab und kann 1 Tag abweichen.</div>';
+  return h;
+}
+
+// Qibla: Grosskreis-Richtung zur Kaaba
+const KAABA=[21.422487,39.826206];
+let qiblaPos=null, qiblaFehler="", kompass=null, kompassAn=false;
+function qiblaWinkel(lat,lon){const r=Math.PI/180;const f1=lat*r,f2=KAABA[0]*r,dl=(KAABA[1]-lon)*r;
+  const y=Math.sin(dl)*Math.cos(f2),x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return (Math.atan2(y,x)/r+360)%360;}
+function distanzKm(lat,lon){const r=Math.PI/180,R=6371.0088;const a=Math.sin((KAABA[0]-lat)*r/2)**2+Math.cos(lat*r)*Math.cos(KAABA[0]*r)*Math.sin((KAABA[1]-lon)*r/2)**2;return 2*R*Math.asin(Math.sqrt(a));}
+function himmel(w){return ["N","NO","O","SO","S","SW","W","NW"][Math.round(w/45)%8];}
+function viewQibla(){
+  let h=head("Richtung zur Kaaba in Mekka","Qibla","");
+  if(!qiblaPos){
+    h+='<div class="card" style="text-align:center"><div class="sub" style="line-height:1.5">Für eine genaue Richtung braucht die App einmal deinen Standort. Er bleibt auf deinem iPhone.</div><button class="bigbtn" style="margin:14px 0 0" data-act="qiblaStart">Standort &amp; Kompass starten</button>'+(qiblaFehler?'<div class="neg" style="margin-top:10px;font-size:13px">'+esc(qiblaFehler)+'</div>':'')+'</div>';
+    return h;
+  }
+  const w=qiblaWinkel(qiblaPos.lat,qiblaPos.lon), km=distanzKm(qiblaPos.lat,qiblaPos.lon);
+  const dreh=kompass==null?w:(w-kompass+360)%360;
+  const genau=kompass!=null&&(Math.min(dreh,360-dreh)<=3);
+  h+='<div class="card'+(genau?" ziel-ok":"")+'" style="text-align:center">'+
+    '<div class="kompass"><div class="rose" style="transform:rotate('+(kompass==null?0:-kompass)+'deg)"><span class="n">N</span><span class="o">O</span><span class="s">S</span><span class="w">W</span></div>'+
+    '<div class="pfeil" style="transform:rotate('+dreh.toFixed(1)+'deg)"><svg width="40" height="150" viewBox="0 0 40 150" aria-hidden="true"><path d="M20 4 L34 40 H24 V146 H16 V40 H6 Z" fill="'+(genau?"#4ADE80":"#4D9BFF")+'"/></svg></div><div class="kaaba-dot"></div></div>'+
+    '<div style="font-size:34px;font-weight:800;margin-top:6px">'+w.toFixed(1)+'°</div><div class="sub">von Norden im Uhrzeigersinn ('+himmel(w)+')</div>'+
+    (kompass==null?'<div class="sub" style="margin-top:10px">Kompass nicht aktiv. Der Pfeil zeigt die Richtung, wenn das obere Handy-Ende nach Norden zeigt.</div>'
+      :'<div class="'+(genau?"pos":"sub")+'" style="margin-top:10px;font-weight:600">'+(genau?"Du schaust Richtung Qibla":"Handy drehen, bis der Pfeil nach oben zeigt")+'</div>')+(qiblaFehler?'<div class="neg" style="margin-top:8px;font-size:13px">'+esc(qiblaFehler)+'</div>':'')+'</div>';
+  h+='<div class="card"><div class="zs" style="margin-top:0">'+
+    '<div class="zr"><span class="zl">Qibla-Winkel</span><span class="zc"></span><span class="zn">'+w.toFixed(2)+'°</span></div>'+
+    '<div class="zr"><span class="zl">Distanz nach Mekka</span><span class="zc"></span><span class="zn">'+nf.format(Math.round(km))+' km</span></div>'+
+    '<div class="zr"><span class="zl">Standort-Genauigkeit</span><span class="zc"></span><span class="zn">± '+nf.format(Math.round(qiblaPos.acc||0))+' m</span></div></div>'+
+    '<button class="link" data-act="qiblaStart">Standort neu bestimmen</button></div>';
+  h+='<div class="status">Der Winkel ist exakt berechnet (Grosskreis, wie bei allen Qibla-Apps). Der Kompass im Handy kann ein paar Grad abweichen: Handy flach halten, weg von Metall und Magnet-Hüllen, bei Bedarf eine 8 in die Luft zeichnen zum Kalibrieren.</div>';
+  return h;
+}
+function qiblaStart(){
+  qiblaFehler="";
+  // Kompass-Erlaubnis muss direkt beim Tippen angefragt werden (iPhone)
+  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r!=="granted"){qiblaFehler="Kompass nicht erlaubt. Der Winkel stimmt trotzdem.";render();}}).catch(()=>{});
+  }}catch(e){}
+  kompassStarten();
+  if(!navigator.geolocation){qiblaFehler="Standort auf diesem Gerät nicht verfügbar";render();return;}
+  navigator.geolocation.getCurrentPosition(p=>{qiblaPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};render();},
+    e=>{qiblaFehler=e&&e.code===1?"Standort nicht erlaubt: iPhone-Einstellungen → Datenschutz → Ortungsdienste → Safari erlauben":"Standort nicht gefunden, bitte nochmals versuchen";render();},
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+let kompassT=0, qiblaGenau=false;
+function kompassStarten(){if(kompassAn)return;kompassAn=true;
+  const fn=e=>{let hd=null;
+    if(typeof e.webkitCompassHeading==="number")hd=e.webkitCompassHeading;          // iPhone
+    else if(e.absolute&&typeof e.alpha==="number")hd=(360-e.alpha)%360;             // Android
+    if(hd==null)return; const erst=kompass==null; kompass=hd; if(erst)qiblaFehler="";
+    if(!(bereich==="religion"&&relTab==="qibla"&&qiblaPos))return;
+    if(erst){render();return;}
+    const pf=document.querySelector(".pfeil"), ro=document.querySelector(".rose"); if(!pf||!ro)return;
+    const w=qiblaWinkel(qiblaPos.lat,qiblaPos.lon), dreh=(w-hd+360)%360, g=Math.min(dreh,360-dreh)<=3;
+    pf.style.transform="rotate("+dreh.toFixed(1)+"deg)"; ro.style.transform="rotate("+(-hd)+"deg)";
+    if(g!==qiblaGenau){qiblaGenau=g;const jetzt=Date.now();if(jetzt-kompassT>300){kompassT=jetzt;render();}}};
+  window.addEventListener("deviceorientationabsolute",fn,true);
+  window.addEventListener("deviceorientation",fn,true);
+}
+
 /* ---------- Formulare (Bottom Sheet) ---------- */
 let sheetState=null;
 function openSheet(cfg){sheetState=cfg;drawSheet();}
@@ -768,7 +973,7 @@ function formEinnahme(e,preset,monatKey){
   if(neu&&preset==="job")v.betrag=num(S.settings.lohn);
   if(neu&&preset==="haare"&&num(S.settings.haarPreis))v.betrag=num(S.settings.haarPreis);
   openSheet({title:neu?"Einnahme erfassen":"Einnahme bearbeiten",values:v,fields:[
-    {key:"typ",label:"Art",type:"seg",options:[["job","Lohn"],["haare","Haare"],["trading","Trading"],["sonstiges","Business"],["gesamt","Monatstotal"]]},
+    {key:"typ",label:"Art",type:"seg",options:[["job","Lohn"],["haare","Uppercutfades"],["trading","Trading"],["sonstiges","Business"],["gesamt","Monatstotal"]]},
     {key:"betrag",label:"Betrag in CHF",type:"number",placeholder:"z.B. 30"},
     {key:"datum",label:"Datum",type:"date"},
     {key:"notiz",label:"Notiz (optional)",type:"text",placeholder:"z.B. Kunde, Trade …"}],
@@ -939,6 +1144,15 @@ document.addEventListener("click",ev=>{
   switch(a){
     case "bereich": bereich=k; try{localStorage.setItem("lida-bereich",k);}catch(e){} render(); window.scrollTo(0,0); if(k==="finanzen")fetchKurse(false); break;
     case "fitCheck": fitToggle(id); break;
+    case "relTab": relTab=k; render(); window.scrollTo(0,0); break;
+    case "gebet": {const kk=today();const l=gebeteHeute().slice();const i=l.indexOf(k);if(i>=0)l.splice(i,1);else l.push(k);if(l.length)S.glaube.gebete[kk]=l;else delete S.glaube.gebete[kk];save();render();if(l.length===5&&i<0)toast("Alle 5 Gebete erledigt. MashaAllah!");} break;
+    case "zaehl": zaehle(k); break;
+    case "zaehl0": {const t=S.glaube.dhikr[today()];if(t){delete t[k];save();render();}} break;
+    case "sprich": sprich(k); break;
+    case "fasten": {if(S.glaube.fasten[k])delete S.glaube.fasten[k];else S.glaube.fasten[k]=true;save();render();} break;
+    case "ramJahr": ramIdx=Math.max(0,Math.min(RAMADAN.length-1,(ramIdx===null?ramAktuell():ramIdx)+Number(k)));render(); break;
+    case "ramWahl": ramIdx=Number(k);render();window.scrollTo(0,0); break;
+    case "qiblaStart": qiblaStart(); break;
     case "fitAdd": formUebung(null); break;
     case "fitEdit": formUebung(S.fitness.plan.find(u=>u.id===id)); break;
     case "fitName": formPlanName(); break;
@@ -952,7 +1166,7 @@ document.addEventListener("click",ev=>{
     case "nfTag": {const st=nfStatus(k);nfSetzen(k,st===""?"ok":st==="ok"?"r":"");} break;
     case "nfMon": {const m=nfMonat||curYM();const d=new Date(Number(m.slice(0,4)),Number(m.slice(5,7))-1+Number(k),1);const n=iso(d).slice(0,7);if(n<=curYM()){nfMonat=n;render();}} break;
     case "tab": tab=k; render(); window.scrollTo(0,0); if(k==="vermoegen"||k==="uebersicht")fetchKurse(false); break;
-    case "kurse": fetchKurse(true); break;
+    case "kurse": fetchKurse(true); mfxHole(true); break;
     case "mfx": formMfx(); break;
     case "jahr": jahr=Number(k); render(); break;
     case "add": formEinnahme(null,"haare"); break;
