@@ -162,6 +162,7 @@ nav button.on{color:var(--gold)}
 <div id="sheetRoot"></div>
 <div id="toastRoot"></div>
 
+<script src="dhikr-audio.js" defer></script>
 <script>
 (function(){
 "use strict";
@@ -545,7 +546,7 @@ function viewEinnahmen(){
   h+='<div class="chips" id="jahrChips">'+js.slice().reverse().map(y=>'<button class="chip'+(y===jahr?" on":"")+'" data-act="jahr" data-k="'+y+'">'+y+'</button>').join("")+'</div>';
   const kz='style="text-align:center;min-width:0"', kl='class="muted" style="font-size:11px"', kv='class="b" style="font-size:14px;margin-top:3px;white-space:nowrap"';
   h+='<div class="card"><div style="display:grid;grid-template-columns:1.25fr 1.25fr .7fr;gap:6px"><div '+kz+'><div '+kl+'>Total '+jahr+'</div><div '+kv+'>'+chf(total)+'</div></div><div '+kz+'><div '+kl+'>Ø pro Monat</div><div '+kv+'>'+(voll.length?chf(avg):"–")+'</div></div><div '+kz+'><div '+kl+'>Monate</div><div '+kv+'>'+ms.filter((m,i)=>hatEintraege(jahr,i)).length+'</div></div></div></div>';
-  if(jahr===jetzt.getFullYear())h+='<div class="grid3" style="margin-bottom:12px"><button class="quick" data-act="quick" data-k="haare">'+ICON.scissors+'Uppercutfades</button><button class="quick" data-act="quick" data-k="trading">'+ICON.up+'Trading +</button><button class="quick" data-act="quick" data-k="job">'+ICON.cash+'Lohn</button></div>';
+  if(jahr===jetzt.getFullYear())h+='<div class="grid3" style="margin-bottom:12px"><button class="quick" data-act="quick" data-k="haare">'+ICON.scissors+'Uppercutfades +</button><button class="quick" data-act="quick" data-k="trading">'+ICON.up+'Trading +</button><button class="quick" data-act="quick" data-k="job">'+ICON.cash+'Lohn</button></div>';
   h+='<div class="list">';
   let any=false;
   for(let i=11;i>=0;i--){
@@ -833,30 +834,28 @@ function viewDhikr(){
       '<div class="sub" style="margin-top:6px;line-height:1.45"><b style="color:var(--gold2)">Wofür:</b> '+esc(d.fuer)+'</div>'+
       '<div class="sub" style="margin-top:4px;font-size:11px">Quelle: '+esc(d.q)+'</div>'+
       '<div class="row" style="margin-top:12px"><button class="zaehl'+(ok?" ok":"")+'" data-act="zaehl" data-k="'+d.id+'">'+(ok?ICON.tick+' ':'')+n+' / '+d.ziel+'</button><button class="iconbtn" data-act="zaehl0" data-k="'+d.id+'" aria-label="Zähler zurücksetzen">'+ICON.reset+'</button></div></div>';});
-  h+='<div class="status">Die Stimme ist eine Computerstimme deines iPhones. Sie hilft beim Aussprechen, ersetzt aber keinen Lehrer.</div>';
+  h+='<div class="status">Die Stimme ist eine Computerstimme. Sie hilft beim Aussprechen, ersetzt aber keinen Lehrer.</div>';
   return h;
 }
 function zaehle(id){const d=DHIKR.find(x=>x.id===id);if(!d)return;const k=today();const t=S.glaube.dhikr[k]||(S.glaube.dhikr[k]={});
   t[id]=num(t[id])+1; save(); render(); if(t[id]===d.ziel){toast(d.tr+": geschafft");try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}}
 // Aussprache: arabische Männerstimme des iPhones (z.B. "Maged"), etwas langsamer
-let STIMMEN=[],sprU=null;
+let STIMMEN=[],sprU=null,dhikrPlayer=null;
 function stimmenLaden(){try{const vs=window.speechSynthesis?speechSynthesis.getVoices():[];if(vs&&vs.length)STIMMEN=vs;}catch(e){}return STIMMEN;}
 function stimme(){const vs=stimmenLaden();const ar=vs.filter(v=>/^ar/i.test(v.lang||""));
   return ar.find(v=>/maged|tarik|hamed|majed|male/i.test(v.name))||ar.find(v=>!/laila|mariam|zariyah|female|hoda|salma/i.test(v.name))||ar[0]||null;}
-let stillAudio=null;
-function stilleWav(){const n=4000,b=new Uint8Array(44+n),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);},d=new DataView(b.buffer);
-  w(0,"RIFF");d.setUint32(4,36+n,true);w(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
-  d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,"data");d.setUint32(40,n,true);b.fill(128,44);
-  let s="";b.forEach(x=>s+=String.fromCharCode(x));return "data:audio/wav;base64,"+btoa(s);}
-/* Wiedergabe-Modus wie Sprachmemos: ignoriert den Lautlos-Schalter (iOS 17+) */
-function lautlosAus(){try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
-  try{if(!stillAudio){stillAudio=new Audio(stilleWav());stillAudio.setAttribute("playsinline","");stillAudio.loop=false;}
-    stillAudio.currentTime=0;const p=stillAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
-const STIMM_TIPP="Kein Ton? Lautstärke hoch, sonst kurz Lautlos ausschalten. Stimme: Einstellungen → Bedienungshilfen → Lesen & Sprechen → Stimmen → Arabisch → Maged. Danach App ganz schliessen und neu öffnen.";
+const STIMM_TIPP="Kein Ton? Lautlos ausschalten und Lautstärke hoch. Stimme: Einstellungen → Bedienungshilfen → Lesen & Sprechen → Stimmen → Arabisch → Maged. Danach App ganz schliessen und neu öffnen.";
 function sprich(id){const d=DHIKR.find(x=>x.id===id);if(!d)return;
+  const src=window.DHIKR_AUDIO&&DHIKR_AUDIO[d.id];
+  if(src){ /* echte Tondatei: spielt auch auf lautlos */
+    try{if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();}catch(e){}
+    if(!dhikrPlayer){dhikrPlayer=new Audio();dhikrPlayer.setAttribute("playsinline","");dhikrPlayer.preload="auto";}
+    dhikrPlayer.pause();if(dhikrPlayer.dataset.id!==d.id){dhikrPlayer.src=src;dhikrPlayer.dataset.id=d.id;}
+    dhikrPlayer.currentTime=0;const pr=dhikrPlayer.play();
+    if(pr&&pr.catch)pr.catch(()=>toast("Abspielen nicht möglich. Lautstärke hoch und nochmals tippen."));
+    return;}
   const ss=window.speechSynthesis;
   if(!ss||!window.SpeechSynthesisUtterance){toast("Sprachausgabe auf diesem Gerät nicht verfügbar");return;}
-  lautlosAus();
   try{if(ss.speaking||ss.pending)ss.cancel();}catch(e){}
   const u=new SpeechSynthesisUtterance(d.ar);u.lang="ar-SA";const v=stimme();if(v){u.voice=v;u.lang=v.lang||"ar-SA";}
   u.rate=0.75;u.pitch=0.85;u.volume=1;
