@@ -1,7 +1,7 @@
 // Offline-Speicher für die LIDA-App.
 // Holt die App wenn möglich frisch aus dem Internet (für Updates),
 // sonst aus dem Speicher auf dem Handy. Deine Daten berührt diese Datei nicht.
-const CACHE = "lida-v11";
+const CACHE = "lida-v12";
 const FILES = ["./", "./index.html", "./icon.png", "./dhikr-audio.js", "./kurs-audio.js"];
 
 self.addEventListener("install", (e) => {
