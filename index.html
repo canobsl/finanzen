@@ -28,6 +28,16 @@ h1{margin:2px 0 0;font-size:28px;font-weight:700;letter-spacing:-.5px}
 h2{font-size:15px;font-weight:600;margin:22px 0 10px}
 .card{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px}
 .big{font-size:34px;font-weight:700;letter-spacing:-1px;margin-top:4px}
+.vl-info{font-size:13px;margin-top:4px;min-height:18px}
+.vl-wrap{position:relative;height:150px;margin:12px -6px 4px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.vl-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vl-lab{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.vl-linie{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.35);display:none;pointer-events:none}
+.vl-punkt{position:absolute;width:12px;height:12px;border-radius:6px;margin:-6px 0 0 -6px;border:2px solid var(--card);display:none;pointer-events:none}
+.vl-leer{font-size:13px;color:var(--muted);background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;line-height:1.45}
+.vl-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card2);border-radius:14px;padding:4px;margin-top:10px}
+.vl-seg button{height:36px;border:none;border-radius:10px;background:none;color:var(--muted);font-size:14px;font-weight:600}
+.vl-seg button.on{background:var(--line);color:var(--text)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .kv{display:flex;flex-direction:column;gap:8px;margin-top:12px;font-size:14px}
 .kv .row span:first-child{color:var(--muted)}
@@ -273,7 +283,7 @@ const LEER={v:1,settings:{lohn:0,usdChf:0.81,sparzielName:"Notgroschen",sparziel
     {id:"u4",name:"Ausfallschritte",wdh:"3 × 10 pro Bein",pause:"60 s",bild:"ausfall"}],log:{}},
   ernaehrung:{ziel:{kcal:2400,protein:150,wasser:8,liter:2},tage:{}},
   nofap:{tage:{}},
-  glaube:{gebete:{},dhikr:{},fasten:{},koran:{gelesen:{},lz:null,opt:{tr:true,de:true}},kurs:{fertig:{}}}};
+  verlauf:[],glaube:{gebete:{},dhikr:{},fasten:{},koran:{gelesen:{},lz:null,opt:{tr:true,de:true}},kurs:{fertig:{}}}};
 let S=null;           // aktueller Datenstand
 let tab="uebersicht";
 let bereich="finanzen"; try{bereich=localStorage.getItem("lida-bereich")||"finanzen";}catch(e){}
@@ -296,6 +306,7 @@ function normalize(d){
   if(!obj(o.ernaehrung.tage))o.ernaehrung.tage={};
   if(!obj(o.nofap))o.nofap={tage:{}};
   if(!obj(o.nofap.tage))o.nofap.tage={};
+  o.verlauf=Array.isArray(o.verlauf)?o.verlauf.filter(x=>Array.isArray(x)&&isFinite(x[0])&&isFinite(x[1])).map(x=>[Number(x[0]),Number(x[1])]).sort((a,b)=>a[0]-b[0]):[];
   if(!obj(o.glaube))o.glaube={};
   ["gebete","dhikr","fasten"].forEach(k=>{if(!obj(o.glaube[k]))o.glaube[k]={};});
   if(!obj(o.glaube.koran))o.glaube.koran={};const kq=o.glaube.koran;
@@ -308,7 +319,7 @@ function normalize(d){
 
 /* Alles bleibt auf diesem Gerät (localStorage). Nichts wird ins Internet geschickt. */
 function save(){
-  S.geaendert=new Date().toISOString();
+  S.geaendert=new Date().toISOString(); verlaufMerken();
   try{localStorage.setItem(KEY,JSON.stringify(S));}
   catch(e){toast("Speichern fehlgeschlagen – bitte Backup machen");}
 }
@@ -317,6 +328,7 @@ function istLeer(){return !S.einnahmen.length&&!S.vermoegen.length&&!S.trading.l
 function start(){
   let d=null; try{d=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
   S=normalize(d); migrate(); migrate3();
+  verlaufMerken(); try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   render();
 }
@@ -358,6 +370,58 @@ function confirmBox(){return window.confirm("Aktuelle Daten durch das Backup ers
 function usd2chf(v){return num(v)*num(S.settings.usdChf||0.81);}
 function inChf(betrag,waehrung){return waehrung==="USD"?usd2chf(betrag):num(betrag);}
 function fixSumme(){return S.fixkosten.reduce((a,f)=>a+num(f.betrag),0);}
+/* ---------- Vermögensverlauf (Momentaufnahmen nur auf diesem Gerät) ---------- */
+const WT_LANG=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+let vlBereich="1W", vlPunkte=[];
+const VL_SPANNE={"1T":864e5,"1W":7*864e5,"1M":31*864e5,"1J":366*864e5,"Alle":Infinity};
+const VL_NAME={"1T":"24 Stunden","1W":"1 Woche","1M":"1 Monat","1J":"1 Jahr","Alle":"Gesamt"};
+function vlTotal(){const k=vermoegenNachKat();return Math.round(Object.values(k).reduce((a,b)=>a+b,0)*100)/100;}
+function vlBucket(alter){return alter<=864e5?6e5:alter<=7*864e5?36e5:alter<=31*864e5?4*36e5:864e5;}
+function verlaufMerken(){try{
+  if(!S||!Array.isArray(S.verlauf))return;const t=Date.now(),w=vlTotal();
+  if(!(w>0)&&!S.verlauf.length)return;
+  const L=S.verlauf,l=L[L.length-1];
+  if(l&&t-l[0]<6e4){l[1]=w;l[0]=t;}else L.push([t,w]);
+  // ausdünnen: je älter, desto gröber (neuester Punkt pro Zeitfenster bleibt)
+  const neu=[];const ges=new Set();
+  for(let i=L.length-1;i>=0;i--){const p=L[i],b=vlBucket(t-p[0]),key=b+":"+Math.floor(p[0]/b);if(i===L.length-1||!ges.has(key)){ges.add(key);neu.push(p);}}
+  S.verlauf=neu.reverse();
+}catch(e){}}
+function datumLang(ts,mitZeit){const d=new Date(ts);return WT_LANG[d.getDay()]+", "+d.getDate()+". "+MONATE_LANG[d.getMonth()]+" "+d.getFullYear()+(mitZeit?", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):"");}
+function vlDaten(){const t=Date.now(),sp=VL_SPANNE[vlBereich],ab=t-sp;const L=(S.verlauf||[]).slice();
+  const jetzt=vlTotal();if(!L.length||L[L.length-1][1]!==jetzt||t-L[L.length-1][0]>6e4)L.push([t,jetzt]);
+  let p=L.filter(x=>x[0]>=ab);const vor=L.filter(x=>x[0]<ab);
+  if(vor.length&&isFinite(sp))p.unshift([ab,vor[vor.length-1][1]]);
+  return p;}
+function vlChart(total){const P=vlPunkte=vlDaten();const W=340,H=150,pad=8;
+  if(P.length<2||P[P.length-1][0]-P[0][0]<6e4){
+    return '<div class="vl-leer">Der Verlauf startet ab diesem Update. Ab jetzt merkt sich die App deinen Stand bei jedem Öffnen und bei jeder Änderung.</div>';}
+  const t0=P[0][0],t1=P[P.length-1][0];let mn=Infinity,mx=-Infinity,imn=0,imx=0;P.forEach((p,i)=>{if(p[1]<mn){mn=p[1];imn=i;}if(p[1]>mx){mx=p[1];imx=i;}});
+  const sp=(mx-mn)||Math.max(1,mx*0.01);const X=t=>(t-t0)/(t1-t0||1)*W,Y=v=>pad+16+(1-(v-mn)/sp)*(H-2*pad-32);
+  const pts=P.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1));
+  const auf=P[P.length-1][1]>=P[0][1],farbe=auf?"var(--green)":"var(--red)",fc=auf?"74,222,128":"248,113,113";
+  const lab=(i,oben)=>{const x=X(P[i][0]),y=Y(P[i][1]);const anc=x<60?"start":x>W-60?"end":"middle";return '<text x="'+x.toFixed(1)+'" y="'+(oben?y-7:y+15).toFixed(1)+'" text-anchor="'+anc+'" class="vl-lab">'+esc(chf(P[i][1]))+'</text>';};
+  return '<div class="vl-wrap" id="vlWrap"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="vl-svg" aria-label="Verlauf Gesamtvermögen, '+VL_NAME[vlBereich]+'" role="img">'+
+    '<defs><linearGradient id="vlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba('+fc+',.28)"/><stop offset="1" stop-color="rgba('+fc+',0)"/></linearGradient></defs>'+
+    '<polygon points="0,'+H+' '+pts.join(" ")+' '+W+','+H+'" fill="url(#vlG)"/>'+
+    '<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+farbe+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '</svg><svg viewBox="0 0 '+W+' '+H+'" class="vl-svg vl-txt" aria-hidden="true">'+(mx>mn?lab(imx,true)+lab(imn,false):'')+'</svg>'+
+    '<div class="vl-linie" id="vlLinie"></div><div class="vl-punkt" id="vlPunkt" style="background:'+farbe+'"></div></div>';}
+function vlKopf(wert,ts){const P=vlPunkte;const s=P.length?P[0][1]:wert;const d=wert-s;const pz=s?d/Math.abs(s)*100:0;const auf=d>=0;
+  return '<span class="'+(auf?"pos":"neg")+'">'+(auf?"▲ ":"▼ ")+Math.abs(pz).toFixed(2)+' %</span> <span class="muted">'+(auf?"+":"−")+chf(Math.abs(d))+' · '+(ts?esc(datumLang(ts,vlBereich==="1T"||vlBereich==="1W")):VL_NAME[vlBereich])+'</span>';}
+function vlScrub(){const w=document.getElementById("vlWrap");if(!w)return;const big=document.getElementById("vlBig"),info=document.getElementById("vlInfo"),li=document.getElementById("vlLinie"),pu=document.getElementById("vlPunkt");
+  const P=vlPunkte,W=340,H=150,pad=8;if(P.length<2)return;
+  const t0=P[0][0],t1=P[P.length-1][0];let mn=Infinity,mx=-Infinity;P.forEach(p=>{mn=Math.min(mn,p[1]);mx=Math.max(mx,p[1]);});const sp=(mx-mn)||Math.max(1,mx*0.01);
+  const zeig=ev=>{const r=w.getBoundingClientRect();const fx=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));const tt=t0+fx*(t1-t0);
+    let bi=0,bd=Infinity;P.forEach((p,i)=>{const dd=Math.abs(p[0]-tt);if(dd<bd){bd=dd;bi=i;}});const p=P[bi];
+    const x=(p[0]-t0)/(t1-t0||1)*r.width,y=(pad+16+(1-(p[1]-mn)/sp)*(H-2*pad-32))/H*r.height;
+    li.style.display=pu.style.display="block";li.style.left=x+"px";pu.style.left=x+"px";pu.style.top=y+"px";
+    big.textContent=chf(p[1]);info.innerHTML=vlKopf(p[1],p[0]);};
+  const ende=()=>{li.style.display=pu.style.display="none";const T=P[P.length-1][1];big.textContent=chf(T);info.innerHTML=vlKopf(T);};
+  w.addEventListener("pointerdown",ev=>{w.setPointerCapture&&w.setPointerCapture(ev.pointerId);zeig(ev);});
+  w.addEventListener("pointermove",ev=>{if(ev.buttons||ev.pointerType==="touch")zeig(ev);});
+  w.addEventListener("pointerup",ende);w.addEventListener("pointercancel",ende);w.addEventListener("pointerleave",ev=>{if(ev.pointerType!=="touch")ende();});}
+
 function vermoegenNachKat(){const r={fluessig:0,notgroschen:0,krypto:0,gold:0,boerse:0};S.vermoegen.forEach(v=>{r[v.kategorie in r?v.kategorie:"boerse"]+=wert(v);});return r;}
 // Lohn kommt am 25., fällt der auf Sa/So schon am Freitag davor
 function lohnTag(y,mi){const d=new Date(y,mi,25);const w=d.getDay();if(w===6)d.setDate(24);else if(w===0)d.setDate(23);return d;}
@@ -518,7 +582,7 @@ function render(){
   else if(bereich==="religion")h+=viewReligion();
   else if(bereich==="ernaehrung")h+=viewErnaehrung();
   else h+=viewNofap();
-  app.innerHTML=h;
+  app.innerHTML=h; try{vlScrub();}catch(e){}
 }
 function renderNav(){
   const t=[["finanzen","Finanzen",ICON.chart],["fitness","Fitness",ICON.dumbbell],["religion","Religion",ICON.mond],["ernaehrung","Ernährung",ICON.apple],["nofap","No-Fap",ICON.shield]];
@@ -532,7 +596,7 @@ function viewUebersicht(){
   const ein=monatEinnahmen(m);
   const lt=lohnTag(d.getFullYear(),d.getMonth()); const lohnDa=today()>=iso(lt);
   const lohnIst=ein.job>0||lohnDa; const lohn=ein.job>0?ein.job:num(S.settings.lohn);
-  const ltText=["So","Mo","Di","Mi","Do","Fr","Sa"][lt.getDay()]+", "+lt.getDate()+". "+MONATE[lt.getMonth()];
+  const ltText=WT_LANG[lt.getDay()]+", "+lt.getDate()+". "+MONATE_LANG[lt.getMonth()];
   const fix=fixSumme(); const uebrig=lohn-fix+ein.business;
   const ziel=num(S.settings.sparziel); const stand=sparStand(); const pz=ziel>0?Math.min(100,stand/ziel*100):0; const ok=ziel>0&&stand>=ziel; const standAnz=ziel>0?Math.min(stand,ziel):stand;
   const tr=tradingSummen();
@@ -545,13 +609,15 @@ function viewUebersicht(){
     if(tage>=30)h+='<button class="card" data-act="export" style="width:100%;border:1px solid var(--line);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px"><span><span class="b">Backup fällig</span><br><span class="sub">'+(S.letztesBackup?"Letztes vor "+tage+" Tagen":"Noch nie gesichert")+'</span></span><span class="gold b">Sichern</span></button>';
   }
   // Vermögen
-  h+='<div class="card"><div class="sub">Gesamtvermögen</div><div class="big">'+chf(total)+'</div><div class="stack">';
+  const vlC=vlChart(total);
+  h+='<div class="card"><div class="sub">Gesamtvermögen</div><div class="big" id="vlBig">'+chf(total)+'</div>'+(vlPunkte.length>=2&&vlC.indexOf("vl-leer")<0?'<div class="vl-info" id="vlInfo">'+vlKopf(total)+'</div>':'<div id="vlInfo"></div>')+vlC+
+    '<div class="vl-seg" role="tablist">'+Object.keys(VL_SPANNE).map(k=>'<button class="'+(vlBereich===k?"on":"")+'" data-act="vlBereich" data-k="'+k+'" role="tab" aria-selected="'+(vlBereich===k)+'">'+k+'</button>').join("")+'</div><div class="stack">';
   Object.keys(KATS).forEach(k=>{if(kat[k]>0&&total>0)h+='<div style="width:'+(kat[k]/total*100).toFixed(1)+'%;background:'+KAT_FARBE[k]+'"></div>';});
   h+='</div><div class="zs">';
   Object.keys(KATS).forEach(k=>{if(kat[k]>0)h+=zeile('<span class="dot" style="background:'+KAT_FARBE[k]+'"></span>'+KATS[k],kat[k]);});
   h+='</div></div>';
   // Budget
-  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten · "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="zs">'+
+  h+='<div class="card"><div class="row"><div><div class="b" style="font-size:15px">'+MONATE_LANG[d.getMonth()]+' '+d.getFullYear()+'</div><div class="sub">'+(lohnIst?"Lohn erhalten am "+ltText:"Lohn kommt am "+ltText)+'</div></div><button class="link" style="padding:0" data-act="budget">Bearbeiten</button></div><div class="zs">'+
     zeile("Lohn",lohn,{vz:1,farbe:1})+
     zeile("Fixkosten",-fix,{vz:1})+
     (ein.haare?zeile("Uppercutfades",ein.haare,{vz:1,farbe:1}):'')+
@@ -1444,6 +1510,7 @@ document.addEventListener("click",ev=>{
     case "nfRueckfall": nfSetzen(today(),nfStatus(today())==="r"?"":"r"); break;
     case "nfTag": {const st=nfStatus(k);nfSetzen(k,st===""?"ok":st==="ok"?"r":"");} break;
     case "nfMon": {const m=nfMonat||curYM();const d=new Date(Number(m.slice(0,4)),Number(m.slice(5,7))-1+Number(k),1);const n=iso(d).slice(0,7);if(n<=curYM()){nfMonat=n;render();}} break;
+    case "vlBereich": vlBereich=k; render(); break;
     case "tab": tab=k; render(); window.scrollTo(0,0); if(k==="vermoegen"||k==="uebersicht")fetchKurse(false); break;
     case "kurse": fetchKurse(true); mfxHole(true); break;
     case "mfx": formMfx(); break;
